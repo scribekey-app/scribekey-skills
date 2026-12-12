@@ -140,9 +140,21 @@ function packages(value) {
   return (value ?? "").split(/[\s,]+/).filter(Boolean);
 }
 
+function skillPaths(...args) {
+  return execFileSync("git", [...args, "-z", "--", "skills/"], { cwd: ROOT, encoding: "utf8" })
+    .split("\0").filter(Boolean);
+}
+
+// An exported catalogue can also be checked outside a Git checkout.
+const ignored = new Set(existsSync(join(ROOT, ".git"))
+  ? skillPaths("ls-files", "--others", "--ignored", "--exclude-standard", "--directory")
+    .map((path) => join(ROOT, path.replace(/\/$/, "")))
+  : []);
+
 function files(dir) {
   return readdirSync(dir).flatMap((entry) => {
     const path = join(dir, entry);
+    if (ignored.has(path)) return [];
     return statSync(path).isDirectory() ? files(path) : [path];
   });
 }
@@ -164,12 +176,11 @@ function semverGreater(a, b) {
   return false;
 }
 
-function gitShow(ref, path) {
-  try {
-    return execFileSync("git", ["show", `${ref}:${path}`], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-  } catch {
-    return null;
-  }
+function changedFolders(base) {
+  // Include both sides of moves and new files that haven't been staged yet.
+  const tracked = skillPaths("diff", "--name-only", "--no-renames", base);
+  const untracked = skillPaths("ls-files", "--others", "--exclude-standard");
+  return new Set([...tracked, ...untracked].map((path) => path.split("/")[1]));
 }
 
 /** Every problem with one skill folder, as lines; empty when it is fine. */
@@ -277,12 +288,11 @@ function validate(folder, base) {
 
   // A changed skill needs a higher version, or nobody is offered the update.
   if (base && SEMVER.test(meta.version ?? "")) {
-    const changed = [ "SKILL.md", ...extra ].some((p) => {
-      const before = gitShow(base, `skills/${folder}/${p}`);
-      return before !== null && before !== readFileSync(join(dir, p), "utf8");
-    }) || [...gitFiles(base, folder)].some((p) => !extra.includes(p) && p !== "SKILL.md");
-    const before = gitShow(base, `skills/${folder}/SKILL.md`);
-    if (changed && before !== null) {
+    const path = `skills/${folder}/SKILL.md`;
+    const options = { cwd: ROOT, encoding: "utf8" };
+    const existed = execFileSync("git", ["ls-tree", "--name-only", base, "--", path], options);
+    const before = existed && execFileSync("git", ["show", `${base}:${path}`], options);
+    if (before) {
       let oldVersion = null;
       try { oldVersion = parseSkill(before).fields.metadata?.version ?? null; } catch { /* unreadable before: any version is new */ }
       if (oldVersion && !semverGreater(meta.version, oldVersion)) {
@@ -309,17 +319,8 @@ function readExamples(folder, problems) {
   });
 }
 
-function gitFiles(base, folder) {
-  try {
-    const out = execFileSync("git", ["ls-tree", "-r", "--name-only", base, `skills/${folder}/`], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-    return new Set(out.split("\n").filter(Boolean).map((p) => p.slice(`skills/${folder}/`.length)));
-  } catch {
-    return new Set();
-  }
-}
-
 function folders() {
-  return readdirSync(SKILLS_DIR).filter((f) => statSync(join(SKILLS_DIR, f)).isDirectory()).sort();
+  return readdirSync(SKILLS_DIR).filter((f) => !ignored.has(join(SKILLS_DIR, f)) && statSync(join(SKILLS_DIR, f)).isDirectory()).sort();
 }
 
 function buildIndex(results) {
@@ -366,8 +367,11 @@ function humanise(name) {
 function contract(app) {
   const problems = [];
   const read = (path) => readFileSync(join(app, path), "utf8");
-  const presets = "app/src/main/java/app/scribekey/enhancement/presets";
-  const source = readdirSync(join(app, presets)).filter((f) => f.endsWith(".kt")).map((f) => read(`${presets}/${f}`)).join("\n");
+  const roots = ["app/src/main/java", "shared/src/commonMain/kotlin"];
+  const source = roots.flatMap((root) => {
+    const presets = join(root, "app/scribekey/enhancement/presets");
+    return readdirSync(join(app, presets)).filter((f) => f.endsWith(".kt")).map((f) => read(join(presets, f)));
+  }).join("\n");
 
   const appKeys = new Set([...source.matchAll(/const val SCRIBEKEY_[A-Z_]+ = "(scribekey-[a-z-]+)"/g)].map((m) => m[1]));
   for (const key of appKeys) if (!SCRIBEKEY_KEYS.has(key)) problems.push(`the app reads metadata.${key}, which check rejects`);
@@ -386,7 +390,8 @@ function contract(app) {
 
   // A default skill's wording lives here; the app only carries a copy.
   const shipped = "app/src/main/assets/skills";
-  for (const { name, files: paths } of JSON.parse(read(`${shipped}/defaults.json`)).skills) {
+  const defaults = JSON.parse(read(`${shipped}/defaults.json`)).skills;
+  for (const { name, files: paths } of defaults) {
     const mine = join(SKILLS_DIR, name, "SKILL.md");
     if (!existsSync(mine)) { problems.push(`the app ships the default ${name}, which this catalogue does not carry`); continue; }
     const version = (text) => parseSkill(text).fields.metadata?.version ?? "0.0.0";
@@ -397,7 +402,7 @@ function contract(app) {
     else if (!same) console.log(`default ${name}: the app ships ${theirs}; the catalogue has ${ours}. Run sync_default_skills.py in the app to pick it up`);
   }
   const listed = /^DEFAULTS = \[(.*)\]/m.exec(read("scripts/skills/sync_default_skills.py"))?.[1] ?? "";
-  for (const { name } of JSON.parse(read(`${shipped}/defaults.json`)).skills) {
+  for (const { name } of defaults) {
     if (!listed.includes(`"${name}"`)) problems.push(`the app ships the default ${name}, but its sync_default_skills.py does not list it, so the next sync deletes it`);
   }
   for (const problem of problems) console.error(problem);
@@ -414,7 +419,8 @@ function main() {
     console.error("usage: node scripts/skills.mjs check [--base <ref>] | build | contract <app checkout>");
     process.exit(2);
   }
-  const results = folders().map((folder) => ({ folder, ...validate(folder, command === "check" ? base : null) }));
+  const changed = command === "check" && base ? changedFolders(base) : new Set();
+  const results = folders().map((folder) => ({ folder, ...validate(folder, changed.has(folder) ? base : null) }));
   let failed = false;
   for (const folder of existsSync(EXAMPLES_DIR) ? readdirSync(EXAMPLES_DIR) : []) {
     if (statSync(join(EXAMPLES_DIR, folder)).isDirectory() && !results.some((r) => r.folder === folder)) {
