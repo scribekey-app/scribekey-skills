@@ -83,6 +83,11 @@
           "enum": ["text", "diagram", "page", "slides", "image", "audio"],
           "description": "How Studio shows a Make result. Default text."
         },
+        "scribekey-long-text": {
+          "type": "string",
+          "enum": ["parts"],
+          "description": "parts: the skill keeps every word, so its reply is as long as the text, and the app rewrites a long text in parts. Leave it out for a skill that reorganises or shortens the whole text."
+        },
         "scribekey-writing-rules": {
           "type": "string",
           "enum": ["on", "off"],

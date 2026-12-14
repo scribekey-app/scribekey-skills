@@ -40,6 +40,7 @@ const SCRIBEKEY_KEYS = new Set([
   "scribekey-requires",
   "scribekey-icon",
   "scribekey-writing-rules",
+  "scribekey-long-text",
 ]);
 // Kinds of app ScribeKey can find on a phone (AppCategory in enhancement/presets/SkillImport.kt).
 const CATEGORIES = new Set(["email", "messaging"]);
@@ -50,6 +51,7 @@ const ACTIONS = new Set(["rewrite", "make"]);
 const SCHEMA = JSON.parse(readFileSync(join(ROOT, "schema/skill-frontmatter.schema.json"), "utf8")).definitions.metadata.properties;
 const PRESENTATIONS = new Set(SCHEMA["scribekey-presentation"].enum);
 const WRITING_RULES = new Set(SCHEMA["scribekey-writing-rules"].enum);
+const LONG_TEXT = new Set(SCHEMA["scribekey-long-text"].enum);
 const ICONS = new Set(SCHEMA["scribekey-icon"].enum);
 // Keys only index.json carries: the app reads them from the listing, not from an installed SKILL.md.
 const INDEX_ONLY_KEYS = new Set(["scribekey-discovery-categories"]);
@@ -248,6 +250,10 @@ function validate(folder, base) {
     if (!ACTIONS.has(action)) {
       problems.push(`"${action}" in metadata.scribekey-actions is not one of: ${[...ACTIONS].join(", ")}`);
     }
+  }
+  const longText = meta["scribekey-long-text"];
+  if (longText && !LONG_TEXT.has(longText)) {
+    problems.push(`"${longText}" in metadata.scribekey-long-text is not one of: ${[...LONG_TEXT].join(", ")}`);
   }
   const writingRules = meta["scribekey-writing-rules"];
   if (writingRules && !WRITING_RULES.has(writingRules)) {

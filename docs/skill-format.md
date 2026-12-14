@@ -106,6 +106,7 @@ if it declares `rewrite`, but makes nothing.
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `scribekey-writing-rules` | `on` | `on` wraps the instructions in ScribeKey's writing rules: cleanup, the person's Dictionary and their style. `off` sends the instructions as written, for a skill that sets its own format completely. The catalogue's diagram skills leave it on, because the cleanup rules also resolve self-corrections and write numbers as numerals. In the app this is **Add ScribeKey's writing rules** under the editor's Advanced section. The Dictionary still runs over the result either way. |
+| `scribekey-long-text` | none | `parts` for a skill that keeps every word, so its reply is as long as the text (a clean-up, a podcast's tidy transcript). The app then rewrites a long text, such as a podcast, in parts of about 1,300 words, each reading its neighbours' words, and joins them. Leave it out for a skill that reorganises or shortens the whole text, such as a summary or an email: it reads the whole text at once. |
 | `scribekey-inputs` | none | Path to the inputs file, usually `assets/inputs.json`. See [Inputs](#inputs). |
 
 ### How it looks
