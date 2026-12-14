@@ -4,11 +4,12 @@ description: >-
   Ads out, laid out by speaker and topic. Turns the transcript of a podcast or recording into a clean read with every word of the conversation kept; use on a session imported from a link or a file.
 license: Apache-2.0
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   author: scribekey
   scribekey-title: Clean podcast
   scribekey-discovery-categories: productivity
   scribekey-actions: rewrite
+  scribekey-long-text: parts
   scribekey-presentation: text
   scribekey-icon: forum
 ---

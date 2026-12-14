@@ -4,10 +4,11 @@ description: >-
   Clearer wording. Tidies dictation into readable sentences and paragraphs in the speaker's own voice; use when the words came out rambling but say the right thing.
 license: Apache-2.0
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   author: scribekey
   scribekey-discovery-categories: writing
   scribekey-actions: rewrite
+  scribekey-long-text: parts
   scribekey-presentation: text
   scribekey-icon: auto_awesome
 ---

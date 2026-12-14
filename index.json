@@ -32,7 +32,7 @@
       "name": "clean-podcast",
       "title": "Clean podcast",
       "description": "Ads out, laid out by speaker and topic. Turns the transcript of a podcast or recording into a clean read with every word of the conversation kept; use on a session imported from a link or a file.",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "url": "skills/clean-podcast/SKILL.md",
       "discoveryCategories": [
         "productivity"
@@ -51,7 +51,7 @@
       "name": "clean-up",
       "title": "Clean up",
       "description": "Punctuation, fillers and false starts. Fixes dictated text without changing what was said; use when the words are right and only the transcription is rough.",
-      "version": "1.3.3",
+      "version": "1.4.0",
       "url": "skills/clean-up/SKILL.md",
       "discoveryCategories": [
         "writing"
@@ -313,7 +313,7 @@
       "name": "polish",
       "title": "Polish",
       "description": "Clearer wording. Tidies dictation into readable sentences and paragraphs in the speaker's own voice; use when the words came out rambling but say the right thing.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "url": "skills/polish/SKILL.md",
       "discoveryCategories": [
         "writing"
