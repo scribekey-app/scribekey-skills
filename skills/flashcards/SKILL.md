@@ -4,7 +4,7 @@ description: >-
   Question and answer cards to revise from. Turns a lecture, talk, podcast or voice note into flashcards, one fact each; use after a class or anything you want to remember.
 license: Apache-2.0
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   author: scribekey
   scribekey-discovery-categories: productivity
   scribekey-actions: make
