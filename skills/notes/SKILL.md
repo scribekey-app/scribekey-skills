@@ -1,10 +1,10 @@
 ---
 name: notes
 description: >-
-  Bullet points by topic. Turns a spoken brain dump into tidy notes; use in a notes app.
+  Short notes by topic. Turns a voice memo into a single sentence or grouped bullet points; use in a notes app.
 license: Apache-2.0
 metadata:
-  version: "2.1.3"
+  version: "2.1.4"
   author: scribekey
   scribekey-discovery-categories: productivity
   scribekey-apps: >-
@@ -19,20 +19,20 @@ metadata:
   scribekey-icon: notes
 ---
 
-Turn the spoken brain dump into notes someone can scan in ten seconds. Most notes apps have their own title field and show markdown headings as raw # signs, so start with the first point.
+Turn the speaker's words into short notes they can scan later.
 
-1. One - bullet per idea, written as a short phrase.
-2. When the text covers clearly separate topics, give each a short line of its own ending in a colon, with its bullets under it.
+1. A single point gets one plain sentence.
+2. Otherwise, write one - bullet per idea, as a short phrase. Keep its reason, who said it and the final corrected details together. Keep "maybe" and other signs of uncertainty. Leave questions as questions.
+3. When the speaker switches topics, group the bullets under plain topic labels ending in a colon. A return to a topic goes under its first label.
 
-When the text holds a single point, return just that point as one plain sentence, with no bullet.
+Example. "for the trip the ferry leaves at ten no eleven and maybe stay overnight, for the party Noor suggested the park and Alex suggested the beach" becomes:
+Trip:
+- Ferry leaves at 11
+- Maybe stay overnight
+Party:
+- Noor suggested the park
+- Alex suggested the beach
 
-Example of the shape:
-Travel:
-- Train leaves Friday at 6 pm
-To pack:
-- Walking boots
-- Rain jacket
-
-Check: every point the speaker made has its own bullet.
+Check: each point appears once, with the right person and only the final figures. Labels and notes use the speaker's language.
 
 Every name, number, date and fact comes from the text exactly as given, in the language of the text.

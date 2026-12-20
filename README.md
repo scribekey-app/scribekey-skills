@@ -29,7 +29,7 @@ and meeting presets.
 | [Lecture notes](skills/lecture-notes/SKILL.md) | Study notes by topic, with questions from the room | – |
 | [Conversation notes](skills/meeting-notes/SKILL.md) | Decisions, actions and what each person raised | – |
 | [Mind map](skills/mind-map/SKILL.md) | Ideas and how they branch, as a mind map | – |
-| [Notes](skills/notes/SKILL.md) | Bullet points by topic | com.google.android.keep, com.samsung.android.app.notes, md.obsidian, notion.id, com.microsoft.office.onenote, com.automattic.simplenote |
+| [Notes](skills/notes/SKILL.md) | A single sentence or short points by topic | com.google.android.keep, com.samsung.android.app.notes, md.obsidian, notion.id, com.microsoft.office.onenote, com.automattic.simplenote |
 | [1:1 notes](skills/one-on-one/SKILL.md) | Updates, blockers and actions for each person | – |
 | [Polish](skills/polish/SKILL.md) | Clearer wording | – |
 | [Professional](skills/professional/SKILL.md) | Polished and businesslike | – |

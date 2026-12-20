@@ -266,8 +266,8 @@
     {
       "name": "notes",
       "title": "Notes",
-      "description": "Bullet points by topic. Turns a spoken brain dump into tidy notes; use in a notes app.",
-      "version": "2.1.3",
+      "description": "Short notes by topic. Turns a voice memo into a single sentence or grouped bullet points; use in a notes app.",
+      "version": "2.1.4",
       "url": "skills/notes/SKILL.md",
       "apps": [
         "com.google.android.keep",
