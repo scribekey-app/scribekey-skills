@@ -1,5 +1,5 @@
 {
-  "$schema": "https://json-schema.org/draft-07/schema#",
+  "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://raw.githubusercontent.com/scribekey-app/scribekey-skills/main/schema/skill-frontmatter.schema.json",
   "title": "ScribeKey skill frontmatter",
   "description": "YAML frontmatter of a catalog SKILL.md. Agent Skills requires metadata values to be strings, so lists are comma- or space-separated text, never YAML arrays. CI still runs node scripts/skills.mjs check (folder name, version bump, index freshness).",
@@ -26,6 +26,8 @@
     },
     "compatibility": {
       "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
       "description": "Optional Agent Skills field. Environment the skill expects."
     },
     "allowed-tools": {

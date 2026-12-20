@@ -48,7 +48,8 @@ const DISCOVERY_CATEGORIES = new Set(["writing", "search", "productivity", "deve
 const SUGGESTED_FIELDS = new Set(["search"]);
 const ACTIONS = new Set(["rewrite", "make"]);
 // The schema editors read is the one list of these values; `contract` compares it with the app.
-const SCHEMA = JSON.parse(readFileSync(join(ROOT, "schema/skill-frontmatter.schema.json"), "utf8")).definitions.metadata.properties;
+const FRONTMATTER = JSON.parse(readFileSync(join(ROOT, "schema/skill-frontmatter.schema.json"), "utf8"));
+const SCHEMA = FRONTMATTER.definitions.metadata.properties;
 const PRESENTATIONS = new Set(SCHEMA["scribekey-presentation"].enum);
 const WRITING_RULES = new Set(SCHEMA["scribekey-writing-rules"].enum);
 const LONG_TEXT = new Set(SCHEMA["scribekey-long-text"].enum);
@@ -185,6 +186,49 @@ function changedFolders(base) {
   return new Set([...tracked, ...untracked].map((path) => path.split("/")[1]));
 }
 
+// Studio drops unusable defaults and preset values on import. Catch them before publishing.
+function checkInputs(text) {
+  const object = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+  let schema;
+  try { schema = JSON.parse(text); } catch { return "invalid JSON"; }
+  if (schema?.type !== "object" || !object(schema.properties)) return "declare an object schema with properties";
+  if ("additionalProperties" in schema && schema.additionalProperties !== false) return "set additionalProperties to false";
+  const properties = schema.properties;
+  const fits = (p, v) => typeof v === p.type && (!p.enum || p.enum.includes(v)) &&
+    (p.maxLength === undefined || v.length <= p.maxLength);
+  for (const [key, p] of Object.entries(properties)) {
+    if (p?.type !== "string" && p?.type !== "boolean") return `${key}.type must be string or boolean`;
+    if ("enum" in p && (p.type !== "string" || !Array.isArray(p.enum) || !p.enum.length ||
+        p.enum.some((v) => typeof v !== "string") || new Set(p.enum).size !== p.enum.length)) {
+      return `${key}.enum needs distinct text options on a string input`;
+    }
+    if ("maxLength" in p && (p.type !== "string" || !Number.isInteger(p.maxLength) || p.maxLength < 0)) {
+      return `${key}.maxLength needs a non-negative integer on a string input`;
+    }
+    if ("default" in p && !fits(p, p.default)) return `${key}.default must fit the declared input`;
+  }
+  const required = schema.required === undefined ? [] : schema.required;
+  if (!Array.isArray(required) || new Set(required).size !== required.length ||
+      required.some((key) => typeof key !== "string" || !Object.hasOwn(properties, key))) {
+    return "required must list distinct declared input names";
+  }
+  const presets = schema["x-scribekey-presets"];
+  if (presets === undefined) return;
+  if (!Array.isArray(presets)) return "x-scribekey-presets must be a list";
+  const titles = new Set();
+  for (const preset of presets) {
+    const title = typeof preset?.title === "string" && preset.title.trim();
+    if (!title || titles.has(title)) return "each preset needs a unique title";
+    titles.add(title);
+    if (!object(preset.values) || !Object.keys(preset.values).length) return `${title} needs preset values`;
+    for (const [key, value] of Object.entries(preset.values)) {
+      if (!Object.hasOwn(properties, key) || !fits(properties[key], value)) {
+        return `${title}.${key} must fit a declared input`;
+      }
+    }
+  }
+}
+
 /** Every problem with one skill folder, as lines; empty when it is fine. */
 function validate(folder, base) {
   const problems = [];
@@ -216,6 +260,12 @@ function validate(folder, base) {
   const description = fields.description ?? "";
   if (!description.trim()) problems.push("description is missing");
   if (description.length > MAX_DESCRIPTION) problems.push(`description is longer than ${MAX_DESCRIPTION} characters`);
+  const compatibility = fields.compatibility;
+  const { maxLength } = FRONTMATTER.properties.compatibility;
+  if (compatibility !== undefined &&
+      (typeof compatibility !== "string" || !compatibility.trim() || [...compatibility].length > maxLength)) {
+    problems.push(`compatibility must be text of 1 to ${maxLength} characters`);
+  }
   if (!body) problems.push("the body has no instructions");
   if (body.length > MAX_BODY) problems.push(`the body is longer than ${MAX_BODY} characters`);
   if (fields.license !== "Apache-2.0") problems.push('license must be "Apache-2.0"');
@@ -269,6 +319,8 @@ function validate(folder, base) {
   }
 
   const extra = files(dir).map((p) => relative(dir, p)).filter((p) => p !== "SKILL.md");
+  const inputs = meta["scribekey-inputs"];
+  if (inputs !== undefined && !extra.includes(inputs)) problems.push(`metadata.scribekey-inputs must name a bundled file: ${inputs}`);
   let textChars = 0;
   for (const path of extra) {
     if (!KEPT_FOLDERS.some((f) => path.startsWith(f))) {
@@ -277,6 +329,10 @@ function validate(folder, base) {
     }
     const buffer = readFileSync(join(dir, path));
     if (!isText(buffer)) problems.push(`${path}: only UTF-8 text files are allowed`);
+    if (path === inputs) {
+      const problem = checkInputs(buffer.toString("utf8"));
+      if (problem) problems.push(`${path}: ${problem}`);
+    }
     textChars += buffer.toString("utf8").length;
   }
   if (textChars > MAX_FILES_CHARS) problems.push(`bundled files are over ${MAX_FILES_CHARS} characters`);

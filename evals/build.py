@@ -58,22 +58,41 @@ def with_details(body, details):
 def skill_content(name, details=None):
     folder = skills_repo / "skills" / name
     text = (folder / "SKILL.md").read_text()
-    body = re.match(r"---\n.*?\n---\n(.*)", text, re.S).group(1).strip()
+    front, body = re.match(r"---\n(.*?)\n---\n(.*)", text, re.S).groups()
+    body = body.strip()
     parts = [f'<skill_content name="{name}">', body]
     for f in sorted((folder / "references").glob("*")) if (folder / "references").exists() else []:
         path = f"references/{f.name}"
         if path in body:
             parts.append(f'\n<skill_file path="{path}">\n{f.read_text().strip()}\n</skill_file>')
     parts.append("</skill_content>")
-    return with_details("\n".join(parts), details or {})
+    return with_details("\n".join(parts), details or {}), front
+
+
+def input_properties(folder, front):
+    declared = re.search(r"^  scribekey-inputs: (.+)$", front, re.M)
+    if not declared:
+        return {}
+    path = declared[1].strip()
+    if path in (">", ">-"):
+        block = re.match(r"(?:\n(?:    .*)?)*", front[declared.end():])[0]
+        path = " ".join(line.strip() for line in block.splitlines() if line.strip())
+    elif path.startswith('"'):
+        path = json.loads(path)
+    elif path.startswith("'"):
+        path = path[1:-1].replace("''", "'")
+    schema = (folder / path).resolve()
+    if (not path.startswith(("assets/", "references/")) or ".." in Path(path).parts
+            or not schema.is_relative_to(folder.resolve())):
+        raise ValueError(f"Invalid scribekey-inputs path: {path}")
+    return json.loads(schema.read_text())["properties"]
 
 
 def system(name, details=None, inputs=None):
     sections = [SAFETY, CLEANUP]
-    content = skill_content(name, details)
+    content, front = skill_content(name, details)
     if inputs is not None:
-        schema = skills_repo / "skills" / name / "assets/inputs.json"
-        properties = json.loads(schema.read_text())["properties"] if schema.exists() else {}
+        properties = input_properties(skills_repo / "skills" / name, front)
         values = {k: inputs.get(k, p.get("default")) for k, p in properties.items() if k in inputs or "default" in p}
         if values:
             data = json.dumps(values, ensure_ascii=False, separators=(",", ":"))

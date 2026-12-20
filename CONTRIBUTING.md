@@ -43,13 +43,17 @@ choose Update.
 - the frontmatter is not the plain form shown in the README, or a required field is missing
   (`#` comment lines are allowed);
 - `name` breaks the Agent Skills rules or does not match its folder;
-- the description is over 1,024 characters or the instructions over 20,000;
+- the description is over 1,024 characters, the instructions over 20,000 or the optional
+  `compatibility` field outside the [Agent Skills](https://agentskills.io/specification)
+  range of 1 to 500 characters;
 - `metadata.version` is not `MAJOR.MINOR.PATCH`, or a changed skill kept its old version;
 - an entry in `scribekey-apps` is not an Android package name, or one in `scribekey-categories` is
   not `email` or `messaging`;
 - `scribekey-discovery-categories` is missing, or an entry in it is not `writing`, `search`, `productivity`,
   `developer-ai` or `languages`, or an entry in `scribekey-suggested-fields` is not `search`;
 - `scribekey-actions` is missing, or is not `rewrite` / `make`;
+- `scribekey-inputs` names a missing or unreadable file, or a default or preset value
+  does not fit its declared [input](docs/skill-format.md#inputs);
 - `scribekey-presentation` is set to a value other than text, diagram, page, slides, image or audio;
 - the folder has `scripts/` or anything other than text under `references/` and `assets/`;
 - the skill has no example under `examples/<name>/`, or an example's output breaks a rule its

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-test("only changed, published skills need a version bump", (t) => {
+function catalogue(t) {
   const cwd = mkdtempSync(join(tmpdir(), "skills-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const git = (...args) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
@@ -35,6 +35,69 @@ Write a list.
     copyFileSync(new URL("../" + file, import.meta.url), join(cwd, file));
   }
   skill("first", "1.0.0");
+  return { cwd, git, write, cli, skill };
+}
+
+test("the editor schemas declare the registered Draft 7 dialect", () => {
+  for (const file of ["skill-frontmatter", "index"]) {
+    const schema = JSON.parse(readFileSync(new URL(`../schema/${file}.schema.json`, import.meta.url), "utf8"));
+    assert.equal(schema.$schema, "http://json-schema.org/draft-07/schema#");
+  }
+});
+
+test("optional Agent Skills compatibility text has 1 to 500 characters", (t) => {
+  const { cwd, cli, write } = catalogue(t);
+  const path = "skills/first/SKILL.md";
+  const original = readFileSync(join(cwd, path), "utf8");
+  for (const length of [0, 1, 500, 501]) {
+    write(path, original.replace("metadata:", `compatibility: "${"🎙".repeat(length)}"\nmetadata:`));
+    const result = cli("build");
+    assert.equal(result.status, length === 0 || length > 500 ? 1 : 0, result.stderr);
+    if (result.status) assert.match(result.stderr, /compatibility/);
+  }
+});
+
+test("Make settings must resolve to valid choices, defaults and presets", (t) => {
+  const { cwd, cli, write } = catalogue(t);
+  const path = "skills/first/SKILL.md";
+  const settings = "skills/first/assets/options.json";
+  mkdirSync(join(cwd, "skills/first/assets"));
+  write(path, readFileSync(join(cwd, path), "utf8").replace("scribekey-actions: rewrite",
+    "scribekey-actions: make\n  scribekey-inputs: assets/options.json"));
+  const reject = (pattern) => {
+    const result = cli("build");
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, pattern);
+  };
+  reject(/assets\/options.json/);
+  write(settings, "{");
+  reject(/JSON/);
+  const properties = {
+    length: { type: "string", enum: ["Brief", "Full"], default: "Brief" },
+    actions: { type: "boolean", default: false },
+    focus: { type: "string", maxLength: 10 },
+  };
+  const preset = { title: "Short", values: { length: "Brief", actions: true } };
+  const schema = { type: "object", properties, "x-scribekey-presets": [preset] };
+  write(settings, JSON.stringify(schema));
+  assert.equal(cli("build").status, 0);
+  for (const [changes, pattern] of [
+    [{ required: ["missing"] }, /required/],
+    [{ additionalProperties: true }, /additionalProperties/],
+    [{ properties: { length: { ...properties.length, default: "Medium" } } }, /length\.default/],
+    [{ properties: { length: { type: "string", enum: [] } } }, /length\.enum/],
+    [{ "x-scribekey-presets": [preset, preset] }, /unique title/],
+    [{ "x-scribekey-presets": [{ ...preset, values: { actions: "false" } }] }, /Short\.actions/],
+    [{ "x-scribekey-presets": [{ ...preset, values: { missing: true } }] }, /Short\.missing/],
+    [{ "x-scribekey-presets": [{ ...preset, values: { focus: "longer than ten" } }] }, /Short\.focus/],
+  ]) {
+    write(settings, JSON.stringify({ ...schema, ...changes }));
+    reject(pattern);
+  }
+});
+
+test("only changed, published skills need a version bump", (t) => {
+  const { cwd, git, write, cli, skill } = catalogue(t);
   const reference = "skills/first/references/file with spaces.md";
   write(reference, "original");
   write(".gitignore", "*.local\n");

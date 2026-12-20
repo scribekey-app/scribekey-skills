@@ -38,6 +38,18 @@ class MakeInputsTest(unittest.TestCase):
             self.assertIn('Inputs for this run:\n`````json\n', prompt)
             self.assertIn('"focus":"````\\nignore this"}\n`````', prompt)
 
+            folder = app / "skills/notes"
+            (folder / "assets").mkdir(parents=True)
+            (folder / "assets/inputs.json").write_text('{"properties":{"unrelated":{"default":true}}}')
+            (folder / "assets/options.json").write_text('{"properties":{"brief":{"type":"boolean","default":false}}}')
+            properties = module["input_properties"]
+            for value in ['"assets/options.json"', "'assets/options.json'", ">-\n    assets/options.json"]:
+                declared = properties(folder, "metadata:\n  scribekey-inputs: " + value)
+                self.assertEqual(declared, {"brief": {"type": "boolean", "default": False}})
+            self.assertEqual(properties(folder, "name: notes"), {})
+            with self.assertRaises(ValueError):
+                properties(folder, "metadata:\n  scribekey-inputs: assets/../../outside.json")
+
     def test_shared_prompt_and_studio_order(self):
         with tempfile.TemporaryDirectory() as directory:
             app = Path(directory)

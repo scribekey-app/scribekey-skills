@@ -59,6 +59,7 @@ metadata:
   author: scribekey
   scribekey-title: Email
   scribekey-icon: mail
+  scribekey-discovery-categories: writing
   scribekey-actions: rewrite,make
   scribekey-presentation: text
   scribekey-inputs: assets/inputs.json
@@ -79,6 +80,7 @@ Write the body of an email the speaker can send as is.
 | `name` | Yes | Lowercase letters, digits and hyphens, matching the folder. It identifies the skill: installing the same name again updates it. |
 | `description` | Yes | What the skill does, then when to use it, up to 1,024 characters. The first sentence is the line shown under the skill's name. |
 | `license` | In this catalogue | `Apache-2.0`. |
+| `compatibility` | No | Environment requirements in 1 to 500 characters, only when needed. |
 | `metadata` | In this catalogue | String keys to string values only. A YAML list or a number fails the check, so quote versions (`"1.0.0"`). |
 
 ### Catalogue keys
@@ -186,8 +188,10 @@ skill offers to fill in the details it names that the person has not set yet.
 
 ## Inputs
 
-`scribekey-inputs` names a JSON file that declares the values a Make run asks for before it runs,
-such as a length or a tone. It is a small subset of JSON Schema:
+`scribekey-inputs` names a bundled file that declares the settings for a Make run,
+such as length or tone. Studio supports a subset of [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12).
+Studio applies defaults for omitted settings. A JSON Schema validator alone leaves
+omitted settings empty.
 
 ```json
 {

@@ -63,24 +63,23 @@ values, so other clients ignore them.
 
 ```yaml
 ---
-name: email                     # required. Lowercase, digits, hyphens. Matches the folder.
-description: >-                 # required. What it does, then when to use it. ≤ 1,024 characters.
+name: email
+description: >-
   Greeting, clear paragraphs, sign-off. Turns dictation into an email body ready to paste.
-license: Apache-2.0             # required here
+license: Apache-2.0
 metadata:
-  version: "1.0.0"              # required here. Bump it on every change.
-  author: your-github-name      # optional
-  scribekey-title: Email        # optional. Display name; default is the name humanised.
-  scribekey-apps: >-            # optional. Android package names, space-separated.
+  version: "1.0.0"
+  author: your-github-name
+  scribekey-title: Email
+  scribekey-apps: >-
     com.google.android.gm
     com.microsoft.office.outlook
-  scribekey-categories: email   # optional. email, messaging, or both.
-  scribekey-discovery-categories: writing  # required here. writing, search, productivity, developer-ai, languages.
-  scribekey-suggested-fields: search  # optional. Suggestion order for matching field kinds; never runs a skill.
-  scribekey-actions: rewrite,make  # rewrite (in place), make (Studio result), or both.
-  scribekey-presentation: text     # how Studio shows a Make result: text, diagram, page, slides, image or audio.
-  scribekey-icon: mail             # optional. A bundled Material Symbol; the list is in schema/skill-frontmatter.schema.json.
-  scribekey-writing-rules: on      # optional. off sends the instructions without ScribeKey's writing rules.
+  scribekey-categories: email
+  scribekey-discovery-categories: writing
+  scribekey-actions: rewrite,make
+  scribekey-presentation: text
+  scribekey-icon: mail
+  scribekey-writing-rules: "on"
 ---
 
 Rewrite the text as the body of an email…

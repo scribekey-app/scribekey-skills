@@ -1,5 +1,5 @@
 {
-  "$schema": "https://json-schema.org/draft-07/schema#",
+  "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://raw.githubusercontent.com/scribekey-app/scribekey-skills/main/schema/index.schema.json",
   "title": "ScribeKey skills index",
   "description": "Generated listing the ScribeKey app reads. Produced by node scripts/skills.mjs build; do not edit by hand.",
