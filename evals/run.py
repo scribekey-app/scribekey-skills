@@ -7,9 +7,10 @@ for OpenRouter use https://openrouter.ai/api/v1 with MODEL=openai/gpt-5-nano).
 Small models vary between runs, so repeat each case (3 is a useful default) and compare rates.
 """
 import concurrent.futures
-import glob
 import json
 import os
+from pathlib import Path
+import re
 import sys
 import time
 import urllib.request
@@ -19,8 +20,10 @@ repeats = int(sys.argv[3]) if len(sys.argv) > 3 else 3
 model = os.environ.get("MODEL", "gpt-5-nano")
 base = os.environ.get("BASE_URL", "https://api.openai.com/v1").rstrip("/")
 only = os.environ.get("SKILLS", "").split()
-cases = [c for f in sorted(glob.glob(f"{src}/*.json")) for c in json.load(open(f))
+cases = [c for f in sorted(Path(src).glob("*.json")) for c in json.loads(f.read_text())
          if not only or c["id"].rsplit("-", 1)[0] in only]
+# Studio's splitDocumentTitle removes only the leading title line before showing the body.
+TITLE_LINE = re.compile(r"^[ \t]*[*_#]*[ \t]*title[ \t]*[*_]*:[*_]*[ \t]*(.+?)[ \t]*[*_]*[ \t]*$", re.I)
 
 
 def call(job):
@@ -40,8 +43,14 @@ def call(job):
         try:
             start = time.time()
             reply = json.load(urllib.request.urlopen(request, timeout=120))
-            return {"id": case["id"], "rep": rep, "seconds": round(time.time() - start, 2),
-                    "output": reply["choices"][0]["message"].get("content")}
+            output = reply["choices"][0]["message"].get("content")
+            result = {"id": case["id"], "rep": rep, "seconds": round(time.time() - start, 2), "output": output}
+            if case.get("make") and output:
+                first, _, rest = output.lstrip().partition("\n")
+                title = TITLE_LINE.fullmatch(first.rstrip("\r"))
+                if title and title[1].strip(' "“”'):
+                    result.update(title=title[1].strip(' "“”'), output=rest.lstrip("\r\n \t"))
+            return result
         except Exception as e:  # noqa: BLE001 - a failed case is recorded, not fatal
             error = str(e)
     return {"id": case["id"], "rep": rep, "error": error}
@@ -49,5 +58,5 @@ def call(job):
 
 with concurrent.futures.ThreadPoolExecutor(8) as pool:
     results = list(pool.map(call, [(c, r) for c in cases for r in range(repeats)]))
-json.dump(results, open(out, "w"), indent=1, ensure_ascii=False)
+Path(out).write_text(json.dumps(results, indent=1, ensure_ascii=False))
 print(f"{len(results)} runs on {model}, {sum('error' in r for r in results)} errors")

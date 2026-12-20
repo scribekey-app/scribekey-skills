@@ -1,7 +1,47 @@
 """Offline regression checks for the mechanical grader."""
+from collections import Counter
+import json
+from pathlib import Path
 import unittest
 
-from grade import CHECKS, TELLS, passed
+from grade import CHECKS, DIAGRAMS, TELLS, passed
+
+
+class CatalogueTest(unittest.TestCase):
+    def test_every_skill_has_at_least_three_cases_and_each_case_has_a_grader(self):
+        here = Path(__file__).parent
+        counts = Counter(c["skill"] for c in json.loads((here / "cases.json").read_text()))
+        skills = json.loads((here.parent / "index.json").read_text())["skills"]
+        self.assertEqual(set(counts), {s["name"] for s in skills})
+        for skill, count in counts.items():
+            self.assertGreaterEqual(count, 3, skill)
+        self.assertEqual(set(CHECKS), {f"{s}-{i}" for s, n in counts.items() if s not in DIAGRAMS
+                                       for i in range(1, n + 1)})
+
+    def test_voice_notes_keep_corrections_and_uncertainty(self):
+        good = "- Room already booked\n- Jo will print the handouts by Tuesday\n- Maybe order lunch"
+        self.assertTrue(passed("notes-7", good))
+        self.assertFalse(passed("notes-7", good.replace("Maybe order", "Order")))
+        self.assertFalse(passed("notes-7", good.replace("Tuesday", "Monday")))
+        self.assertFalse(passed("notes-7", good.replace("Jo", "I")))
+        self.assertFalse(passed("notes-7", good.replace("Jo", "John")))
+        self.assertTrue(passed("notes-8", "Renew my passport in April."))
+        self.assertFalse(passed("notes-8", "- Renew my passport in April."))
+
+    def test_voice_notes_keep_the_context_and_corrected_quantity(self):
+        self.assertTrue(passed("notes-2", "The cabin WiFi password is Bluegum 42."))
+        self.assertFalse(passed("notes-2", "WiFi password: Bluegum 42"))
+        self.assertTrue(passed("notes-5", "- Bring 8 cups\n- Pick up ice on Sunday"))
+        self.assertFalse(passed("notes-5", "- Bring 18 cups\n- Pick up ice on Sunday"))
+
+    def test_task_format_preserves_due_dates(self):
+        plain = "Return library books on Thursday\nCollect keys on Friday"
+        checklist = "\n".join("- [ ] " + task for task in plain.splitlines())
+        self.assertTrue(passed("todo-list-7", checklist))
+        self.assertFalse(passed("todo-list-7", plain))
+        self.assertTrue(passed("todo-list-8", plain))
+        self.assertFalse(passed("todo-list-8", checklist))
+        self.assertFalse(passed("todo-list-8", "Return books on Friday\nCollect keys on Thursday"))
 
 
 class ProfessionalDurationTest(unittest.TestCase):
@@ -40,6 +80,14 @@ class FlowchartShapeTest(unittest.TestCase):
 
 
 class ConversationNotesTest(unittest.TestCase):
+    def test_discussion_needs_a_summary_and_no_invented_owner(self):
+        good = "### Summary\nThe team disagreed on the onboarding illustrations."
+        self.assertTrue(passed("meeting-notes-2", good))
+        self.assertFalse(passed("meeting-notes-2", "**Maria:** We talked about illustrations."))
+        self.assertFalse(passed("meeting-notes-2", good + "\n### Actions\n- [ ] Pick it up next week"))
+        self.assertTrue(passed("meeting-notes-6", "### Décisions\n- Reporter la sortie\n### Actions\n#### Marie\n- [ ] Corriger le bug mercredi"))
+        self.assertFalse(passed("meeting-notes-6", "**Maria:** Marie corrigera le bug mercredi"))
+
     def test_one_on_one_preserves_action_owners(self):
         good = "### Ellis\n**Updates**\n- Shipped the reimbursement flow\n**Blockers**\n- Audit approval\n### Feedback\n- Noor to Ellis: the audit notes were unusually clear\n### Actions\n- [ ] Ellis: patch the receipt error by Thursday\n- [ ] Noor: chase the approval by Tuesday"
         self.assertTrue(passed("meeting-notes-11", good))

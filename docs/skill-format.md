@@ -226,8 +226,7 @@ See [`skills/email/SKILL.md`](../skills/email/SKILL.md) and the presets on
 ## Default skills
 
 ScribeKey ships five skills from this catalogue: Polish, Clean podcast, Summary, Flowchart and
-Email. Clean podcast is offered only in Improve, on a session imported from a link or a file. They are
-ordinary catalogue skills, the way Claude Code and Codex ship bundled skills inside their binaries:
+Email. Clean podcast is offered only in Improve, on a session imported from a link or a file.
 
 - The app carries a copy, so they work offline from the first launch. The copy is written by
   `scripts/skills/sync_default_skills.py` in the app repository from a pinned commit here.

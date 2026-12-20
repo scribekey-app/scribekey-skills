@@ -108,8 +108,11 @@ language or terminology may state that narrow exception in its Check line.
 
 ## Testing a skill
 
-`evals/cases.json` holds three sample dictations per skill: a typical one and two edge cases.
-A case can also set `inputs` to the resolved Make values to test a preset or a custom combination.
+`evals/cases.json` holds at least three sample dictations per skill. Include a typical one and
+two edge cases. Make-only skills run as Studio documents. For a skill that also rewrites, omit
+`inputs` for Rewrite or use `"inputs": {}` for Make with defaults. To test a preset, supply its
+values in `inputs`. The builder fills in remaining defaults. The runner saves a leading Make
+title separately so the grader sees the document body.
 Run the offline prompt-builder and grader checks with
 `python3 -m unittest discover -s evals -p 'test_*.py'`.
 

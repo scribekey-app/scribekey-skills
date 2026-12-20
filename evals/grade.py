@@ -21,7 +21,25 @@ TELLS = ("—", "hope this", "reach out", "feel free", "let me know if", "don't 
 def clean(o): return no(o, *TELLS)
 def cards(o): return o.count("**Q:**") if o.count("**Q:**") == o.count("**A:**") and o.startswith("**Q:**") else 0
 def bullets(o): return [l for l in lines(o) if l.startswith("- ")]
+def tentative(line): return re.search(r"\b(maybe|might|could|possibly|consider|perhaps)\b", line, re.I) is not None
+def single_note(o): return len(lines(o)) == 1 and not o.startswith(("-", "*", "•")) and no(o, "[", "#")
+def two_topics(o):
+    labels = [l for l in lines(o) if l.endswith(":") and not l.startswith("-")]
+    return (no(o, "#", "[") and len(labels) == 2 and has(o, "lemon", "compost", "quote")
+            and any(has(l, "garden") for l in labels) and any(has(l, "kitchen") for l in labels))
+
+def dated_tasks(o):
+    return (len(lines(o)) == 2 and any(has(l, "books", "thursday") for l in lines(o))
+            and any(has(l, "keys", "friday") for l in lines(o)))
+
+def plain_tasks(o):
+    return all(l[0].isalpha() and not l.endswith(".") for l in lines(o))
+
 C = {
+ "polish-1": lambda o: len(bullets(o)) == 3 and has(bullets(o)[0], "door") and has(bullets(o)[1], "16 chairs")
+                       and has(bullets(o)[2], "projector") and no(o, "12", "twelve"),
+ "polish-2": lambda o: has(o, "actually", "old logo", "keep") and o.endswith("?") and len(lines(o)) == 1,
+ "polish-3": lambda o: has(o, "jueves", "no lo sé") and no(o, "martes", "thursday") and len(lines(o)) == 1,
  "search-query-1": lambda o: len(lines(o)) == 1 and has(o, "sourdough", "rye") and no(o, "starter is", "you can"),
  "search-query-2": lambda o: len(lines(o)) == 1 and has(o, "sony", "wh-1000xm5", "300") and no(o, "reviews are", "best headphones"),
  "search-query-3": lambda o: len(lines(o)) == 1 and has(o, "artículos", "energía solar", "chile", "2024"),
@@ -34,11 +52,25 @@ C = {
  "email-1": lambda o: o.startswith(("Hi Sam", "Hey Sam")) and has(o, "$850", "resend"),
  "email-2": lambda o: o.startswith("Hi,") and no(o, "nguyen", "[", "]"),
  "email-3": lambda o: o.startswith(("Dear Dr Nguyen", "Dear Doctor Nguyen", "Dear Dr. Nguyen")) and has(o, "44729"),
- "notes-1": lambda o: "#" not in o and sum(l.rstrip().endswith(":") for l in lines(o)) >= 2 and has(o, "beaumont"),
- "notes-2": lambda o: len(lines(o)) == 1 and "#" not in o and has(o, "bluegum"),
- "notes-3": lambda o: any("hail mary" in l.lower() and "overstory" not in l.lower() for l in lines(o)) and sum(l.lstrip().startswith("-") for l in lines(o)) >= 3 and no(o, "not specified"),
+ "notes-1": lambda o: two_topics(o) and has(o, "beaumont") and any(has(l, "beds") and tentative(l) for l in bullets(o)),
+ "notes-2": lambda o: single_note(o) and has(o, "cabin", "bluegum", "42"),
+ "notes-3": lambda o: len(bullets(o)) == 3 and no(o, "[", "not specified")
+                      and any(has(l, "hail mary", "dan") and no(l, "overstory", "by dan") for l in bullets(o))
+                      and any(has(l, "overstory", "sister") for l in bullets(o))
+                      and any(has(l, "le guin", "work") for l in bullets(o)),
+ "notes-4": two_topics,
+ "notes-5": lambda o: len(bullets(o)) == 2 and no(o, "[", "#", "saturday", "six", "6")
+                      and any(re.search(r"\b8 cups\b", l, re.I) for l in bullets(o)) and any(has(l, "ice", "sunday") for l in bullets(o)),
+ "notes-6": lambda o: len(bullets(o)) == 2 and no(o, "[") and any(has(l, "invit", "friday") for l in bullets(o))
+                      and any(has(l, "projector") and tentative(l) for l in bullets(o)),
+ "notes-7": lambda o: len(bullets(o)) == 3 and no(o, "[", "monday")
+                      and any(re.search(r"\bJo\b", l, re.I) and has(l, "print", "handout", "tuesday") for l in bullets(o))
+                      and any(has(l, "room", "booked") for l in bullets(o)) and any(has(l, "lunch") and tentative(l) for l in bullets(o)),
+ "notes-8": lambda o: single_note(o) and has(o, "renew", "passport", "april"),
+ "notes-9": lambda o: len(bullets(o)) == 2 and no(o, "[", "speaker", "train", "the bus") and any(has(l, "tren", "madrid", "?") for l in bullets(o))
+                      and any(has(l, "autobús") and re.search(r"quizá|tal vez|podría|podamos", l, re.I) for l in bullets(o)),
  "meeting-notes-1": lambda o: has(o, "### decisions", "#### maria", "#### ken"),
- "meeting-notes-2": lambda o: no(o, "### decisions"),
+ "meeting-notes-2": lambda o: has(o, "### summary", "illustration") and no(o, "### decisions", "### actions", "maria"),
  "meeting-notes-3": lambda o: has(o, "### decisions") and no(o, "### actions"),
  "meeting-notes-4": lambda o: has(o, "#### maria", "#### speaker 3", "### decisions", "### open questions") and no(o, "#### ana"),
  "meeting-notes-5": lambda o: no(o, "#### priya", "#### ken") and has(o, "#### ana"),
@@ -51,12 +83,16 @@ C = {
  "lecture-notes-1": lambda o: ("\n" + o).count("\n### ") >= 2 and has(o, "**equilibrium price**", "### questions from the room", "rent control"),
  "lecture-notes-2": lambda o: has(o, "f = ma") or has(o, "f = m", "6 n") or has(o, "6 newtons"),
  "lecture-notes-3": lambda o: no(o, "questions from the room") and has(o, "1789", "14 july", "1793"),
- "todo-list-1": lambda o: 4 <= len(lines(o)) <= 5 and no(o, "job", "- [") and not any(l.endswith(".") for l in lines(o)),
- "todo-list-2": lambda o: "- [" not in o and has(o, "park"),
- "todo-list-3": lambda o: has(o, "(jamie)", "(priya)") and len(lines(o)) == 3 and no(o, "- ["),
- "todo-list-4": lambda o: len(lines(o)) == 1 and has(o, "dentist", "tomorrow") and not o.endswith(".") and no(o, "- [", "* "),
- "todo-list-5": lambda o: len(lines(o)) == 2 and no(o, "week", "ugh") and has(o, "thursday"),
- "todo-list-6": lambda o: len(lines(o)) == 3 and not any(l.lstrip()[:1] in "-*•[" for l in lines(o)),
+ "todo-list-1": lambda o: plain_tasks(o) and 4 <= len(lines(o)) <= 5 and no(o, "job", "mum") and has(o, "dad", "school", "thursday", "fridge"),
+ "todo-list-2": lambda o: len(lines(o)) == 1 and has(o, "beautiful day", "sun", "kids", "park") and no(o, "["),
+ "todo-list-3": lambda o: plain_tasks(o) and len(lines(o)) == 3 and any(has(l, "venue", "(jamie)") for l in lines(o))
+                          and any(has(l, "catering", "(priya)") for l in lines(o))
+                          and any(has(l, "invit") and no(l, "jamie", "priya") for l in lines(o)),
+ "todo-list-4": lambda o: plain_tasks(o) and len(lines(o)) == 1 and has(o, "dentist", "tomorrow"),
+ "todo-list-5": lambda o: plain_tasks(o) and len(lines(o)) == 2 and no(o, "week", "ugh") and has(o, "dad", "thursday"),
+ "todo-list-6": lambda o: plain_tasks(o) and len(lines(o)) == 3 and has(o, "email", "school", "vet", "water"),
+ "todo-list-7": lambda o: dated_tasks(o) and all(l.startswith("- [ ] ") for l in lines(o)),
+ "todo-list-8": lambda o: dated_tasks(o) and plain_tasks(o),
  "professional-4": lambda o: clean(o) and has(o, "supplier") and re.search(r"\b(?:2|two) weeks\b", o, re.I) is not None,
  "email-4": lambda o: clean(o) and has(o, "thursday"),
  "social-post-5": lambda o: clean(o) and has(o, "ten years") and "?" not in o,
@@ -79,7 +115,6 @@ C = {
  "concise-1": lambda o: len(o) < 150,
  "concise-2": lambda o: has(o, "3 pm", "4b") and len(o) < 50,
  "concise-3": lambda o: has(o, "6:40", "qf409", "4:40", "mike") and len(o) < 200,
- "notes-4": lambda o: "#" not in o and sum(l.rstrip().endswith(":") for l in lines(o)) >= 2,
  "agent-prompt-4": lambda o: o.startswith("Goal:") and has(o, "--dry-run", "scripts/migrate.py"),
  "agent-prompt-5": lambda o: o.startswith("Goal:") and has(o, "react", "tailwind") and len(o) < 600,
  "work-chat-4": lambda o: has(o, "@sam", "readme.md"),
@@ -89,7 +124,7 @@ C = {
  "friendly-message-4": lambda o: has(o, "shit", "sick"),
  "concise-4": lambda o: has(o, "think") or has(o, "might") or has(o, "may") or has(o, "probably"),
  "summary-4": lambda o: has(o, "viernes") and no(o, " the ", " and "),
- "meeting-notes-6": lambda o: no(o, "### decisions", "### actions", "### summary") and has(o, "marie"),
+ "meeting-notes-6": lambda o: has(o, "### décision", "#### marie", "mercredi") and no(o, "### decisions", "### summary", "maria"),
  "meeting-notes-7": lambda o: has(o, "#### trent", "#### jo") and no(o, "#### me", "unassigned"),
  "meeting-notes-8": lambda o: has(o, "#### me", "#### jo") and no(o, "trent", "unassigned"),
  "meeting-notes-9": lambda o: has(o, "#### sam", "#### ana") and no(o, "trent"),
@@ -110,6 +145,7 @@ C = {
  # An ad leaves no trace: no marker line, no sponsor, and the talk either side of it is still there.
  "clean-podcast-1": lambda o: has(o, "**Speaker 1:**", "12 schools", "9 points") and no(o, "northwind", "sponsor", "removed", "[", "back to it", "—"),
  "clean-podcast-2": lambda o: o.startswith("**Dana:**") and has(o, "google sheets", "**Sam:**") and no(o, "brightpay", "lumen", "patreon", "removed", "["),
+ "clean-podcast-3": lambda o: has(o, "$15", "month", "editing", "cancel", "march", "twice") and no(o, "**", "speaker", "removed", "["),
  # Cards are **Q:** / **A:** pairs and nothing else; a list the speaker gave is split, an aside is not carded.
  "flashcards-1": lambda o: cards(o) >= 5 and has(o, "partially permeable", "turgid", "plasmolysis", "temperature") and no(o, "projector", "facilities", "\n- ", "#") and not any(has(c, "temperature", "surface area") for c in o.split("**Q:**")),
  "flashcards-2": lambda o: cards(o) == 1 and has(o, "waitangi", "1840"),

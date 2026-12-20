@@ -630,5 +630,68 @@
   "what": "custom narrative keeps blunt feedback and updates; disabled actions and blockers stay out",
   "inputs": {"format": "Narrative", "organise": "Person", "include_summary": false, "include_decisions": false, "include_actions": false, "include_open_questions": false, "include_updates": true, "include_blockers": false, "include_feedback": true},
   "transcript": "**Priya:** I finished the alert dashboard. I'm blocked on staging access.\n\n**Leo:** Your incident report omitted the root cause and delayed the handover. I'll rotate the certificate by Friday."
+ },
+ {
+  "skill": "clean-podcast",
+  "what": "unnamed speakers discussing their own subscription costs are part of the show",
+  "transcript": "we used to pay fifteen dollars a month for the editing app but we cancelled the subscription in March because we only used it twice"
+ },
+ {
+  "skill": "polish",
+  "what": "spoken steps keep their order, quantities and final correction",
+  "transcript": "to set up the room first unlock the side door then put out twelve sorry sixteen chairs and finally switch on the projector"
+ },
+ {
+  "skill": "polish",
+  "what": "actually marks emphasis here, and the speaker's question stays a question",
+  "transcript": "I actually liked the old logo do you think we should keep it"
+ },
+ {
+  "skill": "polish",
+  "what": "short Spanish dictation keeps the uncertainty and the corrected day",
+  "transcript": "quizás pueda ir el martes perdón quería decir el jueves pero todavía no lo sé"
+ },
+ {
+  "skill": "notes",
+  "what": "corrected quantity and day stay with the right items in a notes app",
+  "app": "Keep",
+  "package": "com.google.android.keep",
+  "transcript": "for the picnic bring six cups no make that eight cups and I'll pick up the ice on Saturday actually Sunday"
+ },
+ {
+  "skill": "notes",
+  "what": "default Studio notes keep the plan and the tentative idea without checkboxes",
+  "inputs": {},
+  "transcript": "for the exhibition I'll send the invitations on Friday and maybe we could rent a projector"
+ },
+ {
+  "skill": "notes",
+  "what": "completed work, an owned commitment with a corrected date and a tentative idea stay distinct",
+  "inputs": {},
+  "transcript": "for the workshop I already booked the room and Jo will print the handouts by Monday sorry by Tuesday and maybe we could order lunch"
+ },
+ {
+  "skill": "notes",
+  "what": "a single reminder stays one plain line in Studio",
+  "inputs": {},
+  "transcript": "remind me to renew my passport in April"
+ },
+ {
+  "skill": "notes",
+  "what": "a Spanish question and a possibility stay open",
+  "inputs": {},
+  "transcript": "¿Cuánto cuesta el tren a Madrid? Quizás podamos ir en autobús."
+ },
+ {
+  "skill": "todo-list",
+  "what": "Studio defaults to one tickable item per task with the correct day",
+  "inputs": {},
+  "transcript": "I need to return the library books on Thursday and collect the keys on Friday"
+ },
+ {
+  "skill": "todo-list",
+  "what": "the same Studio tasks as plain lines for pasting into a task app",
+  "inputs": {"format": "Plain lines"},
+  "transcript": "I need to return the library books on Thursday and collect the keys on Friday"
  }
 ]

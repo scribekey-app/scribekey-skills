@@ -12,6 +12,9 @@ The skills are ordinary `SKILL.md` files, so any client that reads Agent Skills 
 
 ## Skills
 
+[Choosing a skill for voice notes](docs/voice-and-notes.md) covers dictation, memos, tasks
+and meeting presets.
+
 | Skill | What it does | Suggested apps |
 | --- | --- | --- |
 | [Prompt for an agent](skills/agent-prompt/SKILL.md) | Goal, context, constraints, done when | com.openai.chatgpt, com.anthropic.claude, com.google.android.apps.bard, ai.mistral.chat, com.deepseek.chat, ai.x.grok |
