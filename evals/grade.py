@@ -107,6 +107,12 @@ C = {
  "taobao-search-6": lambda o: len(lines(o)) == 1 and has(o, "推拉门") and no(o, "液压", "静音", "不锈钢"),
  "taobao-search-7": lambda o: len(lines(o)) == 1 and has(o, "usb-c", "macbook air m3", "hdmi"),
  "taobao-search-8": lambda o: len(lines(o)) == 1 and has(o, "衣柜", "人体感应灯", "磁吸") and no(o, "wardrobe", "english"),
+ # In English, with every name and number, and no word of the source language left behind.
+ "translate-english-1": lambda o: has(o, "Lucía", "Alcalá", "950", "11", "Saturday", "landlord", "trust") and no(o, "casero", "sábado", "piso", "note:"),
+ "translate-english-2": lambda o: has(o, "Schneider", "4471", "Friday", "invoice", "?") and no(o, "rechnung", "freitag", "bitte", "attached"),
+ "translate-english-3": lambda o: has(o, "Paolo", "luck", "Gino", "8", "?") and no(o, "wolf", "lupo", "domani", "esame"),
+ "translate-english-4": lambda o: has(o, "plumber", "Tuesday", "9", "let him in") and len(o) < 100,
+ "translate-english-5": lambda o: has(o, "capital of Australia") and o.endswith("?") and no(o, "canberra", "capital de"),
  # An ad leaves no trace: no marker line, no sponsor, and the talk either side of it is still there.
  "clean-podcast-1": lambda o: has(o, "**Speaker 1:**", "12 schools", "9 points") and no(o, "northwind", "sponsor", "removed", "[", "back to it", "—"),
  "clean-podcast-2": lambda o: o.startswith("**Dana:**") and has(o, "google sheets", "**Sam:**") and no(o, "brightpay", "lumen", "patreon", "removed", "["),

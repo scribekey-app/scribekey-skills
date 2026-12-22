@@ -37,11 +37,15 @@ The skills are ordinary `SKILL.md` files, so any client that reads Agent Skills 
 | [Timeline](skills/timeline/SKILL.md) | Events in order, as a timeline | – |
 | [Key takeaways](skills/takeaways/SKILL.md) | The claims and advice worth keeping, each with its reason | – |
 | [To-do list](skills/todo-list/SKILL.md) | One task per line, for a to-do app | com.todoist, com.ticktick.task, com.google.android.apps.tasks, com.microsoft.todos, com.anydo |
+| [Translate to English](skills/translate-english/SKILL.md) | What you said, in English | – |
 | [Work chat](skills/work-chat/SKILL.md) | Short, clear and friendly for a team channel | com.Slack, com.microsoft.teams, com.google.android.apps.dynamite, com.mattermost.rn, im.vector.app |
 
 Conversation notes covers meetings and 1:1s. Choose a Meeting, 1:1, Actions or Full preset, then
 adjust the sections, detail, organisation and focus. The original 1:1 notes skill remains available
 for existing installations; Conversation notes keeps the `meeting-notes` identity for updates.
+
+Translate to English is a skill: it runs on the finished text, after any speech model. **Output language** is a
+speech setting on models that can translate: the speech model writes the other language from the start.
 
 Suggest an app only when the skill's output fits the box you dictate into there. A to-do app's box holds one task, so To-do list writes one plain line per task rather than a `- [ ]` checklist.
 

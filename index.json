@@ -502,6 +502,25 @@
       ]
     },
     {
+      "name": "translate-english",
+      "title": "Translate to English",
+      "description": "What you said, in English. Translates the finished text of a dictation in another language into natural English; use when you speak one language and send in English. It works on the finished text, after any speech model. Output language is a speech setting on models that can translate, and writes the other language from the start.",
+      "version": "1.0.0",
+      "url": "skills/translate-english/SKILL.md",
+      "discoveryCategories": [
+        "languages"
+      ],
+      "actions": "rewrite",
+      "presentation": "text",
+      "icon": "forum",
+      "examples": [
+        {
+          "input": "Hola Marta, soy Diego. Mañana no puedo ir a la reunión porque tengo que llevar a mi hija al médico. ¿Podemos pasarla al jueves a las diez y media?",
+          "output": "Hi Marta, it's Diego. I can't make the meeting tomorrow because I have to take my daughter to the doctor. Can we move it to Thursday at 10:30?"
+        }
+      ]
+    },
+    {
       "name": "work-chat",
       "title": "Work chat",
       "description": "Short, clear and friendly for a team channel. Turns dictation into a work chat message; use in Slack, Teams or Google Chat.",

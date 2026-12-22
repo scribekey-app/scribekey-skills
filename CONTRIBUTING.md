@@ -110,6 +110,8 @@ language or terminology may state that narrow exception in its Check line.
 
 `evals/cases.json` holds three sample dictations per skill: a typical one and two edge cases.
 A case can also set `inputs` to the resolved Make values to test a preset or a custom combination.
+Set `language` to the code speech detected (`es`) to add the line ScribeKey ends the prompt with for
+speech that is not English: "Write in Spanish, headings and labels included."
 Run the offline prompt-builder and grader checks with
 `python3 -m unittest discover -s evals -p 'test_*.py'`.
 
