@@ -144,7 +144,9 @@ asks for the opposite:
   and write numbers as numerals.
 - After: the writing floor. No em dashes, stock openers or closers, "not just X but Y", inflated
   words, or a closing line that restates the text.
-- On a Make run: the chosen input values, then a request to start with a `Title:` line, which
+- Last, when speech detected a language other than English: "Write in Spanish, headings and labels
+  included."
+- On a Make run, at the end of the instructions: the chosen input values, then a request to start with a `Title:` line, which
   ScribeKey strips and shows as the document's name. A Make skill starts at its content; a title
   line of its own would show twice.
 

@@ -3,6 +3,8 @@
 Mirrors PromptBuilder.build + skillPromptForRun (app/src/main/java/app/scribekey/enhancement).
 A case's "details" are the person's saved About you values (missing means none set).
 A case's "inputs" are resolved Make input values, appended as withInputValues does in the app.
+A case's "language" is the code speech detected; the app then ends the system message by asking
+for that language, which a skill that translates has to outweigh.
 A skill runs with no screen context (TransformExecutor passes none), so a case's "app" is not
 sent; it is kept as "destination" for judge.py, which asks whether the output suits that app.
 Usage: python3 evals/build.py <path to a scribekey-app/scribekey checkout> . <out dir>
@@ -13,11 +15,14 @@ import sys
 from pathlib import Path
 
 app, skills_repo, out = (Path(p) for p in sys.argv[1:4])
-src = (app / "app/src/main/java/app/scribekey/enhancement/DefaultPrompt.kt").read_text()
+PROMPT = "app/scribekey/enhancement/DefaultPrompt.kt"
+# The prompt moved to the app's Shared code; older checkouts have it under app/.
+src = next(p for p in (app / "shared/src/commonMain/kotlin" / PROMPT, app / "app/src/main/java" / PROMPT)
+           if p.exists()).read_text()
 
 
 def const(name):
-    body = re.search(rf'internal const val {name} = """\n(.*?)"""', src, re.S).group(1)
+    body = re.search(rf'(?:internal )?const val {name} = """\n(.*?)"""', src, re.S).group(1)
     return body.replace("${'$'}", "$").strip()
 
 
@@ -57,7 +62,11 @@ def skill_content(name, details=None):
     return "\n".join(parts)
 
 
-def system(name, details=None, inputs=None):
+# The English names the app gives the languages the cases use.
+LANGUAGES = {"es": "Spanish", "de": "German", "it": "Italian"}
+
+
+def system(name, details=None, inputs=None, language=None):
     sections = [SAFETY, CLEANUP]
     content = skill_content(name, details)
     if inputs:
@@ -68,6 +77,8 @@ def system(name, details=None, inputs=None):
                     "except the output rules:\n" + content)
     if FLOOR:
         sections.append(FLOOR)
+    if language and language != "en":  # PromptBuilder's last line, when speech reports the language
+        sections.append(f"Write in {LANGUAGES[language]}, headings and labels included.")
     return "\n\n".join(sections)
 
 
@@ -82,7 +93,7 @@ for i, c in enumerate(cases):
     by_skill.setdefault(c["skill"], []).append({
         "id": f'{c["skill"]}-{len(by_skill.get(c["skill"], [])) + 1}',
         "what": c["what"],
-        "system": system(c["skill"], c.get("details"), c.get("inputs")),
+        "system": system(c["skill"], c.get("details"), c.get("inputs"), c.get("language")),
         "user": user(c["transcript"]),
         "destination": c.get("app") and f'{c["app"]} ({c["package"]})',
     })

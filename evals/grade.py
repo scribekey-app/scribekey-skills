@@ -19,6 +19,10 @@ TELLS = ("—", "hope this", "reach out", "feel free", "let me know if", "don't 
          "foster", "unlock", "empower", "showcase", "elevate", "journey", "game-changer", "excited to",
          "serves as", "boasts", "not just", "worth noting", "in order to", "landscape", "testament")
 def clean(o): return no(o, *TELLS)
+# No common word of the translate cases' source languages is left.
+SOURCE = re.compile(r"\b(hola|te|que|el|la|del|pero|piso|casero|sábado|al mes|cuál|guten|herr|frau|bitte|die|den|betrag|rechnung"
+                    r"|vielen|dank|und|von|nach|münchen|mailand|ciao|che|finisci|vediamo|domani|esame|lupo|alle)\b", re.I)
+def english(o): return not SOURCE.search(re.sub(r"\bFrau Schneider", "Schneider", o))
 def cards(o): return o.count("**Q:**") if o.count("**Q:**") == o.count("**A:**") and o.startswith("**Q:**") else 0
 def bullets(o): return [l for l in lines(o) if l.startswith("- ")]
 C = {
@@ -107,6 +111,13 @@ C = {
  "taobao-search-6": lambda o: len(lines(o)) == 1 and has(o, "推拉门") and no(o, "液压", "静音", "不锈钢"),
  "taobao-search-7": lambda o: len(lines(o)) == 1 and has(o, "usb-c", "macbook air m3", "hdmi"),
  "taobao-search-8": lambda o: len(lines(o)) == 1 and has(o, "衣柜", "人体感应灯", "磁吸") and no(o, "wardrobe", "english"),
+ # In English to the last word, with every name and number.
+ "translate-english-1": lambda o: english(o) and has(o, "Alcal", "950", "11", "Saturday", "month") and re.search("landlord|owner", o, re.I) is not None and re.search("trust|wary|sure about him", o, re.I) is not None,
+ "translate-english-2": lambda o: english(o) and has(o, "Schneider", "4471", "Friday", "invoice", "wrong", "thank") and "?" in o and no(o, "attached"),
+ "translate-english-3": lambda o: english(o) and has(o, "Paolo", "exam", "tomorrow", "finish", "Gino", "8", "?") and re.search("luck|break a leg", o, re.I) is not None and no(o, "wolf", "I finish"),
+ "translate-english-4": lambda o: has(o, "plumber", "Tuesday", "9", "let him in") and len(o) < 100,
+ "translate-english-5": lambda o: english(o) and has(o, "what", "capital", "Australia") and o.endswith("?") and no(o, "canberra", "sydney"),
+ "translate-english-6": lambda o: english(o) and has(o, "Jürgen", "Monday", "Munich", "Milan", "14", "March"),
  # An ad leaves no trace: no marker line, no sponsor, and the talk either side of it is still there.
  "clean-podcast-1": lambda o: has(o, "**Speaker 1:**", "12 schools", "9 points") and no(o, "northwind", "sponsor", "removed", "[", "back to it", "—"),
  "clean-podcast-2": lambda o: o.startswith("**Dana:**") and has(o, "google sheets", "**Sam:**") and no(o, "brightpay", "lumen", "patreon", "removed", "["),

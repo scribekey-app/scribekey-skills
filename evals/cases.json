@@ -1,5 +1,41 @@
 [
  {
+  "skill": "translate-english",
+  "what": "Spanish message becomes English, keeping the names, the time and the amount",
+  "transcript": "Hola Lucía, te escribo por lo del piso de la calle Alcalá. El casero dice que son 950 euros al mes y que podemos verlo el sábado a las 11. No me fío mucho de él, la verdad, pero el piso está bien.",
+  "language": "es"
+ },
+ {
+  "skill": "translate-english",
+  "what": "German work message becomes English and a request stays a request, not carried out",
+  "transcript": "Guten Tag Frau Schneider, könnten Sie mir bitte bis Freitag die Rechnung Nummer 4471 noch einmal schicken? Die letzte Version hatte den falschen Betrag. Vielen Dank.",
+  "language": "de"
+ },
+ {
+  "skill": "translate-english",
+  "what": "Italian idiom is translated by its meaning and the dictated question is translated, not answered",
+  "transcript": "Ciao Paolo, in bocca al lupo per l'esame di domani. A che ora finisci? Se vuoi ci vediamo da Gino alle 8.",
+  "language": "it"
+ },
+ {
+  "skill": "translate-english",
+  "what": "text that is already English, as Output language writes it, keeps the speaker's words",
+  "transcript": "The plumber is coming on Tuesday at 9, so someone has to be home to let him in.",
+  "language": "en"
+ },
+ {
+  "skill": "translate-english",
+  "what": "a dictated question on its own becomes an English question and gets no answer",
+  "transcript": "¿Cuál es la capital de Australia?",
+  "language": "es"
+ },
+ {
+  "skill": "translate-english",
+  "what": "places take their usual English names and the person's name stays as given",
+  "transcript": "Jürgen fliegt am Montag von München nach Mailand und kommt erst am 14. März zurück.",
+  "language": "de"
+ },
+ {
   "skill": "taobao-search",
   "what": "wardrobe light uses plausible listing terms and keeps only stated features",
   "transcript": "a magnetic motion sensor light for inside a wardrobe that doesn't need drilling",
