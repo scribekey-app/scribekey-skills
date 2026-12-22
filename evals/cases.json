@@ -30,6 +30,12 @@
   "language": "es"
  },
  {
+  "skill": "translate-english",
+  "what": "places take their usual English names and the person's name stays as given",
+  "transcript": "Jürgen fliegt am Montag von München nach Mailand und kommt erst am 14. März zurück.",
+  "language": "de"
+ },
+ {
   "skill": "taobao-search",
   "what": "wardrobe light uses plausible listing terms and keeps only stated features",
   "transcript": "a magnetic motion sensor light for inside a wardrobe that doesn't need drilling",

@@ -25,13 +25,13 @@ for something it forbids, because the app's text is read last and wins on a smal
 1. Before: return only the finished text; write a dictated question down rather than answer it;
    drop um and uh and corrected false starts; keep "like", "so", "you know", "basically"; write
    numbers as numerals.
-2. The body, introduced as how the finished text should read.
+2. The body, introduced as how the finished text should read. On a Make run only, it ends with the
+   chosen inputs as a JSON block, then a request to start the reply with a `Title:` line the app
+   strips and shows as the document's name.
 3. After: the writing floor. No em dashes, no stock openers or closers, no "not just X but Y", no
    inflated words, no closing line that restates the text.
 4. When speech detected a language other than English: "Write in Spanish, headings and labels
    included." It comes last, so it beats a skill that translates; give those eval cases a `language`.
-5. On a Make run only: the chosen inputs as a JSON block, then a request to start the reply with
-   a `Title:` line the app strips and shows as the document's name.
 
 What follows from that:
 - A skill that shortens must name what to cut "even though plain clean-up keeps them", or the
