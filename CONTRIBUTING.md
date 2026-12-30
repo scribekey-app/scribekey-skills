@@ -112,6 +112,8 @@ language or terminology may state that narrow exception in its Check line.
 A case can also set `inputs` to the resolved Make values to test a preset or a custom combination.
 Run the offline prompt-builder and grader checks with
 `python3 -m unittest discover -s evals -p 'test_*.py'`.
+The [fidelity eval rubric](evals/fidelity.md) describes how to run the known outputs without API
+keys and how to review claims the mechanical grader can miss.
 
 ```sh
 python3 evals/build.py <scribekey checkout> . out/prompts   # the exact messages ScribeKey sends
