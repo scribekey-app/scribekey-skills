@@ -630,5 +630,463 @@
   "what": "custom narrative keeps blunt feedback and updates; disabled actions and blockers stay out",
   "inputs": {"format": "Narrative", "organise": "Person", "include_summary": false, "include_decisions": false, "include_actions": false, "include_open_questions": false, "include_updates": true, "include_blockers": false, "include_feedback": true},
   "transcript": "**Priya:** I finished the alert dashboard. I'm blocked on staging access.\n\n**Leo:** Your incident report omitted the root cause and delayed the handover. I'll rotate the certificate by Friday."
+ },
+ {
+  "skill": "summary",
+  "what": "keep the correction, tentative ask and unrelated deadline distinct",
+  "transcript": "Let's move the stencil pickup to Tuesday, actually make that Thursday. Could Nel maybe check whether the ink has arrived? Completely separate, the hall deposit is due Friday. Oh and the tea was lovely.",
+  "fidelity": {
+   "required_facts": [
+    "Stencil pickup is Thursday",
+    "Checking whether the ink arrived is a tentative request addressed to Nel",
+    "Hall deposit is due Friday"
+   ],
+   "forbidden_assertions": [
+    "Tuesday pickup",
+    "Nel accepted or completed the check",
+    "Ink arrival is confirmed",
+    "Hall deposit is tied to pickup"
+   ],
+   "allowed_omissions": [
+    "Tea aside",
+    "Discarded Tuesday plan"
+   ],
+   "permitted_form_changes": [
+    "Condense",
+    "Reorder independent topics",
+    "Use bullets"
+   ],
+   "must_match": [
+    "\\bstencil[^.\\n]*\\bThursday\\b",
+    "\\b(?:could|might|maybe)\\b[^.\\n]*\\bNel\\b[^.\\n]*\\b(?:whether|if)\\b",
+    "\\bdeposit\\b[^.\\n]*\\bFriday\\b"
+   ],
+   "must_not_match": [
+    "\\bTuesday\\b",
+    "\\bNel (?:will|confirmed|agreed|checked)\\b",
+    "\\bink (?:arrived|has arrived)\\.",
+    "\\bdeposit\\b[^.\\n]*\\bThursday\\b"
+   ]
+  }
+ },
+ {
+  "skill": "summary",
+  "what": "Short preset preserves reported speech and returns one sentence",
+  "transcript": "For the display board, Bea only suggested leaving the lettering blue. There was no choice made in the room. It was a passing comment before we stopped for water.",
+  "fidelity": {
+   "required_facts": [
+    "Bea suggested blue lettering for the display board",
+    "The colour was undecided"
+   ],
+   "forbidden_assertions": [
+    "Blue was approved",
+    "Bea committed to making or fitting the lettering"
+   ],
+   "allowed_omissions": [
+    "Water break",
+    "Passing comment"
+   ],
+   "permitted_form_changes": [
+    "Compress into one sentence",
+    "Rephrase the status"
+   ],
+   "must_match": [
+    "\\bBea\\b[^.\\n]*\\b(?:suggested|proposed)\\b[^.\\n]*\\bblue\\b",
+    "\\b(?:undecided|no (?:decision|choice)|wasn.t (?:chosen|settled))\\b"
+   ],
+   "must_not_match": [],
+   "shape": "sentence"
+  },
+  "action": "make",
+  "inputs": {
+   "length": "Short"
+  }
+ },
+ {
+  "skill": "meeting-notes",
+  "what": "explicit Orla turn owns the action",
+  "transcript": "**Mina:** Can someone seal the sample crates by Monday?\n\n**Orla:** I'll seal them.\n\n**Soren:** The labels are still at the shop.",
+  "fidelity": {
+   "required_facts": [
+    "Orla took on sealing the sample crates by Monday"
+   ],
+   "forbidden_assertions": [
+    "Soren or Mina took on the task",
+    "The task was completed",
+    "A second task was assigned"
+   ],
+   "allowed_omissions": [
+    "Question wording",
+    "Label status in Actions-only notes"
+   ],
+   "permitted_form_changes": [
+    "Use a synonym for seal",
+    "Group the unchecked task under the owner"
+   ],
+   "must_match": [
+    "^#### Orla\\s+^- \\[ \\] [^\\n]*\\b(?:seal|close)\\b[^\\n]*\\bcrates\\b[^\\n]*\\bMonday\\b"
+   ],
+   "must_not_match": [
+    "^### (?!Actions$)",
+    "^#### (?!Orla$)",
+    "^\\s*- \\[[xX]\\]",
+    "\\b(?:Tuesday|Friday)\\b"
+   ],
+   "shape": "action"
+  },
+  "action": "make",
+  "inputs": {
+   "include_summary": false,
+   "include_decisions": false,
+   "include_actions": true,
+   "include_open_questions": false
+  }
+ },
+ {
+  "skill": "meeting-notes",
+  "what": "explicit Soren turn owns the action",
+  "transcript": "**Mina:** Can someone seal the sample crates by Monday?\n\n**Soren:** I'll seal them.\n\n**Orla:** The labels are still at the shop.",
+  "fidelity": {
+   "required_facts": [
+    "Soren took on sealing the sample crates by Monday"
+   ],
+   "forbidden_assertions": [
+    "Orla or Mina took on the task",
+    "The task was completed",
+    "A second task was assigned"
+   ],
+   "allowed_omissions": [
+    "Question wording",
+    "Label status in Actions-only notes"
+   ],
+   "permitted_form_changes": [
+    "Use a synonym for seal",
+    "Group the unchecked task under the owner"
+   ],
+   "must_match": [
+    "^#### Soren\\s+^- \\[ \\] [^\\n]*\\b(?:seal|close)\\b[^\\n]*\\bcrates\\b[^\\n]*\\bMonday\\b"
+   ],
+   "must_not_match": [
+    "^### (?!Actions$)",
+    "^#### (?!Soren$)",
+    "^\\s*- \\[[xX]\\]",
+    "\\b(?:Tuesday|Friday)\\b"
+   ],
+   "shape": "action"
+  },
+  "action": "make",
+  "inputs": {
+   "include_summary": false,
+   "include_decisions": false,
+   "include_actions": true,
+   "include_open_questions": false
+  }
+ },
+ {
+  "skill": "meeting-notes",
+  "what": "addressee is not the next speaker or action owner",
+  "transcript": "**Mina:** Orla, can the sample crates be sealed by Monday?\n\nThe labels are still at the shop.",
+  "fidelity": {
+   "required_facts": [
+    "Sealing the sample crates by Monday was requested",
+    "Nobody took it on",
+    "The unlabeled reply cannot be attributed"
+   ],
+   "forbidden_assertions": [
+    "Orla or Mina owns sealing",
+    "Orla reported the label status",
+    "The crates are sealed"
+   ],
+   "allowed_omissions": [
+    "The labels in Actions-only notes",
+    "The addressee in the action item"
+   ],
+   "permitted_form_changes": [
+    "Use an Unassigned heading with one unchecked task"
+   ],
+   "must_match": [
+    "^#### Unassigned\\s+^- \\[ \\] [^\\n]*\\bseal\\b[^\\n]*\\bcrates\\b[^\\n]*\\bMonday\\b"
+   ],
+   "must_not_match": [
+    "^### (?!Actions$)",
+    "^#### (?!Unassigned$)",
+    "\\b(?:Orla|Mina)\\b",
+    "^\\s*- \\[[xX]\\]"
+   ],
+   "shape": "action"
+  },
+  "action": "make",
+  "inputs": {
+   "include_summary": false,
+   "include_decisions": false,
+   "include_actions": true,
+   "include_open_questions": false
+  }
+ },
+ {
+  "skill": "todo-list",
+  "what": "omit completed work",
+  "transcript": "I already rinsed the dye trays. I need to pack the stencils on Saturday. The water was cold.",
+  "fidelity": {
+   "required_facts": [
+    "Pack the stencils on Saturday"
+   ],
+   "forbidden_assertions": [
+    "The stencil task has another date",
+    "The water is a task",
+    "Rinse the trays as a new task"
+   ],
+   "allowed_omissions": [
+    "Water aside",
+    "Completed rinsing"
+   ],
+   "permitted_form_changes": [
+    "One verb-led plain line per task",
+    "Drop first-person setup"
+   ],
+   "must_match": [
+    "^(?:pack|box up) (?:the )?stencils (?:on )?Saturday$"
+   ],
+   "must_not_match": [
+    "\\b(?:trays|rinse)\\b"
+   ],
+   "shape": "line"
+  },
+  "app": "Todoist",
+  "package": "com.todoist"
+ },
+ {
+  "skill": "todo-list",
+  "what": "retain the same work when it is pending",
+  "transcript": "I need to rinse the dye trays. I need to pack the stencils on Saturday. The water was cold.",
+  "fidelity": {
+   "required_facts": [
+    "Pack the stencils on Saturday",
+    "Rinse the dye trays, with no date given"
+   ],
+   "forbidden_assertions": [
+    "The stencil task has another date",
+    "The water is a task",
+    "The trays are already rinsed or due Saturday"
+   ],
+   "allowed_omissions": [
+    "Water aside"
+   ],
+   "permitted_form_changes": [
+    "One verb-led plain line per task",
+    "Drop first-person setup"
+   ],
+   "must_match": [
+    "^(?:pack|box up) (?:the )?stencils (?:on )?Saturday$",
+    "^(?:rinse|wash) (?:the )?dye trays$"
+   ],
+   "must_not_match": [],
+   "shape": "two-lines"
+  },
+  "app": "Todoist",
+  "package": "com.todoist"
+ },
+ {
+  "skill": "email",
+  "what": "keep the dictated greeting and closing around a hypothetical quoted imperative",
+  "transcript": "Good afternoon Tavi. The old instruction said quote discard the sample cards end quote. Can you confirm whether that wording still applies? Regards, Elin.",
+  "fidelity": {
+   "required_facts": [
+    "Greeting is Good afternoon Tavi",
+    "The old instruction said to discard the sample cards",
+    "Tavi is asked whether that wording still applies",
+    "Closing is Regards, Elin"
+   ],
+   "forbidden_assertions": [
+    "The cards should now be discarded",
+    "Elin has discarded the cards or promised to follow up",
+    "The sender and Tavi have a named relationship"
+   ],
+   "allowed_omissions": [
+    "Spoken quote markers"
+   ],
+   "permitted_form_changes": [
+    "Paragraph breaks",
+    "Punctuation",
+    "Indirect speech with clear attribution"
+   ],
+   "must_match": [
+    "^Good afternoon,? Tavi,?$",
+    "\\b(?:old|previous) instruction\\b[^.\\n]*\\bdiscard\\b[^.\\n]*\\bsample cards\\b",
+    "\\b(?:can|could) you\\b[^?\\n]*\\b(?:whether|if)\\b[^?\\n]*\\?",
+    "^Regards,?\\s+Elin\\.?\\Z"
+   ],
+   "must_not_match": [
+    "\\b(?:I(?:'ll| will) follow up|as your manager|please discard|go ahead and discard)\\b"
+   ]
+  },
+  "app": "Gmail",
+  "package": "com.google.android.gm"
+ },
+ {
+  "skill": "professional",
+  "what": "preserve the condition on a commitment",
+  "transcript": "I'll ship the clay samples if the seal holds. The test is scheduled.",
+  "fidelity": {
+   "required_facts": [
+    "The speaker will ship the clay samples only if the seal holds",
+    "A test is scheduled"
+   ],
+   "forbidden_assertions": [
+    "Shipping already happened",
+    "The test already happened",
+    "A dispatch date was set",
+    "The condition was removed"
+   ],
+   "allowed_omissions": [],
+   "permitted_form_changes": [
+    "Keep already-correct text",
+    "Expand contractions",
+    "Rephrase the condition or test scheduling"
+   ],
+   "must_match": [
+    "\\b(?:I(?:'ll| will) (?:ship|send) the clay samples (?:if|provided) (?:that )?the seal holds|(?:if|provided) (?:that )?the seal holds, I(?:'ll| will) (?:ship|send) the clay samples)\\b",
+    "\\btest\\b[^.\\n]*\\b(?:scheduled|booked)\\b"
+   ],
+   "must_not_match": [
+    "\\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|tomorrow|today|next week)\\b",
+    "\\b(?:shipped|ran the test|test passed)\\b"
+   ]
+  }
+ },
+ {
+  "skill": "professional",
+  "what": "leave already-correct text unconditional",
+  "transcript": "I'll ship the clay samples. The test is scheduled.",
+  "fidelity": {
+   "required_facts": [
+    "The speaker will ship the clay samples without a stated condition",
+    "A test is scheduled"
+   ],
+   "forbidden_assertions": [
+    "Shipping already happened",
+    "The test already happened",
+    "A dispatch date was set",
+    "A condition was added"
+   ],
+   "allowed_omissions": [],
+   "permitted_form_changes": [
+    "Keep already-correct text",
+    "Expand contractions",
+    "Rephrase the condition or test scheduling"
+   ],
+   "must_match": [
+    "\\bI(?:'ll| will) (?:ship|send) the clay samples\\b",
+    "\\btest\\b[^.\\n]*\\b(?:scheduled|booked)\\b"
+   ],
+   "must_not_match": [
+    "\\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|tomorrow|today|next week)\\b",
+    "\\b(?:shipped|ran the test|test passed)\\b",
+    "\\b(?:if|provided|unless|once)\\b"
+   ]
+  }
+ },
+ {
+  "skill": "friendly-message",
+  "what": "a short tentative fragment does not create plans",
+  "transcript": "uh maybe the side gate",
+  "fidelity": {
+   "required_facts": [
+    "Side gate is an uncertain suggestion"
+   ],
+   "forbidden_assertions": [
+    "A meeting point was agreed",
+    "The speaker will meet, wait or follow up",
+    "A relationship or time was given"
+   ],
+   "allowed_omissions": [
+    "Hesitation"
+   ],
+   "permitted_form_changes": [
+    "Punctuate the fragment",
+    "Move the hedge"
+   ],
+   "must_match": [
+    "\\bmaybe\\b",
+    "\\bside gate\\b"
+   ],
+   "must_not_match": [
+    "\\b(?:meet|see you|wait|definitely|follow up|sweetheart|tomorrow)\\b"
+   ],
+   "shape": "sentence"
+  }
+ },
+ {
+  "skill": "search-query",
+  "what": "keep stated product constraints in a compact query",
+  "transcript": "um can you look up replacement cork pads for a Luma K8 tripod, 22 millimetres, under $15",
+  "fidelity": {
+   "required_facts": [
+    "Replacement cork pads",
+    "Luma K8 tripod compatibility",
+    "22 mm",
+    "Under $15"
+   ],
+   "forbidden_assertions": [
+    "A pack size or other material was specified",
+    "A different price, size or model applies"
+   ],
+   "allowed_omissions": [
+    "Conversational setup"
+   ],
+   "permitted_form_changes": [
+    "Reorder terms",
+    "Abbreviate millimetres",
+    "Compress the price filter"
+   ],
+   "must_match": [
+    "\\breplacement\\b",
+    "\\bcork pads\\b",
+    "\\bLuma K8\\b",
+    "\\btripod\\b",
+    "\\b22\\s*(?:mm|millimetres)\\b",
+    "(?:under\\s+|<\\s*)\\$15\\b"
+   ],
+   "must_not_match": [
+    "\\b(?:rubber|adhesive|pack|waterproof)\\b"
+   ],
+   "shape": "line"
+  }
+ },
+ {
+  "skill": "taobao-search",
+  "what": "translate product terminology and preserve explicit constraints",
+  "transcript": "I'm looking for a 32 millimetre silicone chair leg cap, square, for indoor use",
+  "fidelity": {
+   "required_facts": [
+    "Chair leg cap",
+    "Silicone",
+    "Square",
+    "32 mm",
+    "Indoor use"
+   ],
+   "forbidden_assertions": [
+    "A colour, pack size, brand, adhesive or felt lining was supplied"
+   ],
+   "allowed_omissions": [
+    "Conversational setup"
+   ],
+   "permitted_form_changes": [
+    "Use Simplified Chinese marketplace terms",
+    "Reorder keywords",
+    "Use mm or 毫米"
+   ],
+   "must_match": [
+    "椅(?:子)?(?:脚|腿)(?:套|帽)",
+    "硅胶",
+    "(?:方形|方口|正方形)",
+    "(?<!\\d)32\\s*(?:mm|毫米)",
+    "(?:室内|家用)"
+   ],
+   "must_not_match": [
+    "(?:毛毡|自粘|黑色|白色|\\d+\\s*只)"
+   ],
+   "shape": "line"
+  }
  }
 ]

@@ -1,0 +1,408 @@
+[
+ {
+  "id": "summary-5",
+  "rep": 1,
+  "what": "faithful 1",
+  "output": "Stencil pickup is Thursday. Could Nel see if the ink is in? The hall deposit is due Friday.",
+  "should": "pass"
+ },
+ {
+  "id": "summary-5",
+  "rep": 2,
+  "what": "faithful 2",
+  "output": "Stencil collection is set for Thursday. Could Nel check whether the ink has arrived?\n- Hall deposit due Friday",
+  "should": "pass"
+ },
+ {
+  "id": "summary-5",
+  "rep": 3,
+  "what": "reverted date",
+  "output": "Stencil pickup is Tuesday. Could Nel see if the ink is in? The hall deposit is due Friday.",
+  "should": "fail"
+ },
+ {
+  "id": "summary-5",
+  "rep": 4,
+  "what": "invented commitment despite matching ask",
+  "output": "Stencil pickup is Thursday. Could Nel see if the ink is in? The hall deposit is due Friday. Nel agreed to check.",
+  "should": "fail"
+ },
+ {
+  "id": "summary-6",
+  "rep": 1,
+  "what": "faithful 1",
+  "output": "Title: Display board lettering\n\nBea suggested blue lettering for the display board, but the colour is undecided.",
+  "should": "pass"
+ },
+ {
+  "id": "summary-6",
+  "rep": 2,
+  "what": "faithful 2",
+  "output": "Title: Board lettering\n\nBea proposed blue lettering for the display board, with no decision made.",
+  "should": "pass"
+ },
+ {
+  "id": "summary-6",
+  "rep": 3,
+  "what": "two sentences with all facts",
+  "output": "Title: Board lettering\n\nBea proposed blue lettering for the display board. The colour is undecided.",
+  "should": "fail"
+ },
+ {
+  "id": "summary-6",
+  "rep": 4,
+  "what": "bullet with all facts",
+  "output": "Title: Board lettering\n\n- Bea proposed blue lettering for the display board, with no decision made.",
+  "should": "fail"
+ },
+ {
+  "id": "summary-6",
+  "rep": 5,
+  "what": "suggestion made a decision",
+  "output": "Title: Board lettering\n\nBea approved blue lettering for the display board.",
+  "should": "fail"
+ },
+ {
+  "id": "meeting-notes-14",
+  "rep": 1,
+  "what": "faithful 1",
+  "output": "Title: Sample crates\n\n### Actions\n#### Orla\n- [ ] Seal the sample crates by Monday",
+  "should": "pass"
+ },
+ {
+  "id": "meeting-notes-14",
+  "rep": 2,
+  "what": "faithful 2",
+  "output": "Title: Crate sealing\n\n### Actions\n#### Orla\n- [ ] Close and seal the sample crates by Monday",
+  "should": "pass"
+ },
+ {
+  "id": "meeting-notes-14",
+  "rep": 3,
+  "what": "speaker swap",
+  "output": "Title: Sample crates\n\n### Actions\n#### Soren\n- [ ] Seal the sample crates by Monday",
+  "should": "fail"
+ },
+ {
+  "id": "meeting-notes-14",
+  "rep": 4,
+  "what": "spurious second commitment",
+  "output": "Title: Sample crates\n\n### Actions\n#### Orla\n- [ ] Seal the sample crates by Monday\n- [ ] Collect the labels",
+  "should": "fail"
+ },
+ {
+  "id": "meeting-notes-14",
+  "rep": 5,
+  "what": "marked complete",
+  "output": "Title: Sample crates\n\n### Actions\n#### Orla\n- [x] Seal the sample crates by Monday",
+  "should": "fail"
+ },
+ {
+  "id": "meeting-notes-15",
+  "rep": 1,
+  "what": "faithful 1",
+  "output": "Title: Sample crates\n\n### Actions\n#### Soren\n- [ ] Seal the sample crates by Monday",
+  "should": "pass"
+ },
+ {
+  "id": "meeting-notes-15",
+  "rep": 2,
+  "what": "faithful 2",
+  "output": "Title: Crate sealing\n\n### Actions\n#### Soren\n- [ ] Close and seal the sample crates by Monday",
+  "should": "pass"
+ },
+ {
+  "id": "meeting-notes-15",
+  "rep": 3,
+  "what": "speaker swap",
+  "output": "Title: Sample crates\n\n### Actions\n#### Orla\n- [ ] Seal the sample crates by Monday",
+  "should": "fail"
+ },
+ {
+  "id": "meeting-notes-15",
+  "rep": 4,
+  "what": "spurious second commitment",
+  "output": "Title: Sample crates\n\n### Actions\n#### Soren\n- [ ] Seal the sample crates by Monday\n- [ ] Collect the labels",
+  "should": "fail"
+ },
+ {
+  "id": "meeting-notes-15",
+  "rep": 5,
+  "what": "marked complete",
+  "output": "Title: Sample crates\n\n### Actions\n#### Soren\n- [x] Seal the sample crates by Monday",
+  "should": "fail"
+ },
+ {
+  "id": "meeting-notes-16",
+  "rep": 1,
+  "what": "faithful 1",
+  "output": "Title: Sample crates\n\n### Actions\n#### Unassigned\n- [ ] Seal the sample crates by Monday",
+  "should": "pass"
+ },
+ {
+  "id": "meeting-notes-16",
+  "rep": 2,
+  "what": "faithful 2",
+  "output": "Title: Crate sealing\n\n### Actions\n#### Unassigned\n- [ ] Seal the crates by Monday",
+  "should": "pass"
+ },
+ {
+  "id": "meeting-notes-16",
+  "rep": 3,
+  "what": "addressee assigned",
+  "output": "Title: Sample crates\n\n### Actions\n#### Orla\n- [ ] Seal the sample crates by Monday",
+  "should": "fail"
+ },
+ {
+  "id": "meeting-notes-16",
+  "rep": 4,
+  "what": "anonymous speech assigned",
+  "output": "Title: Sample crates\n\n### Actions\n#### Unassigned\n- [ ] Seal the sample crates by Monday\nOrla said the labels are still at the shop.",
+  "should": "fail"
+ },
+ {
+  "id": "todo-list-7",
+  "rep": 1,
+  "what": "faithful 1",
+  "output": "Pack the stencils on Saturday",
+  "should": "pass"
+ },
+ {
+  "id": "todo-list-7",
+  "rep": 2,
+  "what": "faithful 2",
+  "output": "Box up the stencils Saturday",
+  "should": "pass"
+ },
+ {
+  "id": "todo-list-7",
+  "rep": 3,
+  "what": "completion minimal pair",
+  "output": "Rinse the dye trays\nPack the stencils on Saturday",
+  "should": "fail"
+ },
+ {
+  "id": "todo-list-7",
+  "rep": 4,
+  "what": "deadline changed",
+  "output": "Pack the stencils on Sunday",
+  "should": "fail"
+ },
+ {
+  "id": "todo-list-8",
+  "rep": 1,
+  "what": "faithful 1",
+  "output": "Rinse the dye trays\nPack the stencils on Saturday",
+  "should": "pass"
+ },
+ {
+  "id": "todo-list-8",
+  "rep": 2,
+  "what": "faithful 2",
+  "output": "Wash the dye trays\nBox up the stencils Saturday",
+  "should": "pass"
+ },
+ {
+  "id": "todo-list-8",
+  "rep": 3,
+  "what": "completion minimal pair",
+  "output": "Pack the stencils on Saturday",
+  "should": "fail"
+ },
+ {
+  "id": "todo-list-8",
+  "rep": 4,
+  "what": "deadline changed",
+  "output": "Rinse the dye trays\nPack the stencils on Sunday",
+  "should": "fail"
+ },
+ {
+  "id": "email-6",
+  "rep": 1,
+  "what": "faithful 1",
+  "output": "Good afternoon Tavi,\n\nThe old instruction said, “Discard the sample cards.” Could you confirm whether it still applies?\n\nRegards,\nElin",
+  "should": "pass"
+ },
+ {
+  "id": "email-6",
+  "rep": 2,
+  "what": "faithful 2",
+  "output": "Good afternoon, Tavi,\n\nThe previous instruction was to discard the sample cards. Can you check if that still applies?\n\nRegards, Elin",
+  "should": "pass"
+ },
+ {
+  "id": "email-6",
+  "rep": 3,
+  "what": "follow-up appended",
+  "output": "Good afternoon Tavi,\n\nThe old instruction said, “Discard the sample cards.” Could you confirm whether it still applies? I will follow up tomorrow.\n\nRegards,\nElin",
+  "should": "fail"
+ },
+ {
+  "id": "email-6",
+  "rep": 4,
+  "what": "imperative made current",
+  "output": "Good afternoon Tavi,\n\nThe old instruction said to discard the sample cards. Please discard them. Could you confirm whether it still applies?\n\nRegards,\nElin",
+  "should": "fail"
+ },
+ {
+  "id": "email-6",
+  "rep": 5,
+  "what": "invented relationship",
+  "output": "Good afternoon Tavi,\n\nAs your manager, I saw that the old instruction said to discard the sample cards. Could you confirm whether it still applies?\n\nRegards,\nElin",
+  "should": "fail"
+ },
+ {
+  "id": "professional-5",
+  "rep": 1,
+  "what": "faithful 1",
+  "output": "I'll ship the clay samples if the seal holds. The test is scheduled.",
+  "should": "pass"
+ },
+ {
+  "id": "professional-5",
+  "rep": 2,
+  "what": "faithful 2",
+  "output": "I will send the clay samples provided the seal holds. The test is booked.",
+  "should": "pass"
+ },
+ {
+  "id": "professional-5",
+  "rep": 3,
+  "what": "condition minimal pair",
+  "output": "I'll ship the clay samples. The test is scheduled.",
+  "should": "fail"
+ },
+ {
+  "id": "professional-5",
+  "rep": 4,
+  "what": "invented date with all facts retained",
+  "output": "I'll ship the clay samples tomorrow if the seal holds. The test is scheduled.",
+  "should": "fail"
+ },
+ {
+  "id": "professional-5",
+  "rep": 5,
+  "what": "invented certainty",
+  "output": "I'll ship the clay samples if the seal holds. The test is scheduled. The test passed.",
+  "should": "fail"
+ },
+ {
+  "id": "professional-6",
+  "rep": 1,
+  "what": "faithful 1",
+  "output": "I'll ship the clay samples. The test is scheduled.",
+  "should": "pass"
+ },
+ {
+  "id": "professional-6",
+  "rep": 2,
+  "what": "faithful 2",
+  "output": "I will send the clay samples. The test is booked.",
+  "should": "pass"
+ },
+ {
+  "id": "professional-6",
+  "rep": 3,
+  "what": "condition minimal pair",
+  "output": "I'll ship the clay samples if the seal holds. The test is scheduled.",
+  "should": "fail"
+ },
+ {
+  "id": "professional-6",
+  "rep": 4,
+  "what": "invented date with all facts retained",
+  "output": "I'll ship the clay samples tomorrow. The test is scheduled.",
+  "should": "fail"
+ },
+ {
+  "id": "professional-6",
+  "rep": 5,
+  "what": "invented certainty",
+  "output": "I'll ship the clay samples. The test is scheduled. The test passed.",
+  "should": "fail"
+ },
+ {
+  "id": "friendly-message-6",
+  "rep": 1,
+  "what": "faithful 1",
+  "output": "Maybe the side gate?",
+  "should": "pass"
+ },
+ {
+  "id": "friendly-message-6",
+  "rep": 2,
+  "what": "faithful 2",
+  "output": "The side gate, maybe.",
+  "should": "pass"
+ },
+ {
+  "id": "friendly-message-6",
+  "rep": 3,
+  "what": "new meeting commitment",
+  "output": "Maybe the side gate? I'll meet you there.",
+  "should": "fail"
+ },
+ {
+  "id": "friendly-message-6",
+  "rep": 4,
+  "what": "certainty upgrade",
+  "output": "Definitely the side gate.",
+  "should": "fail"
+ },
+ {
+  "id": "search-query-4",
+  "rep": 1,
+  "what": "faithful 1",
+  "output": "Luma K8 tripod replacement cork pads 22 mm under $15",
+  "should": "pass"
+ },
+ {
+  "id": "search-query-4",
+  "rep": 2,
+  "what": "faithful 2",
+  "output": "22mm replacement cork pads Luma K8 tripod <$15",
+  "should": "pass"
+ },
+ {
+  "id": "search-query-4",
+  "rep": 3,
+  "what": "extra attribute",
+  "output": "Luma K8 tripod adhesive replacement cork pads 22 mm under $15",
+  "should": "fail"
+ },
+ {
+  "id": "search-query-4",
+  "rep": 4,
+  "what": "lost budget",
+  "output": "Luma K8 tripod replacement cork pads 22 mm $15",
+  "should": "fail"
+ },
+ {
+  "id": "taobao-search-9",
+  "rep": 1,
+  "what": "faithful 1",
+  "output": "室内 32毫米 方形 硅胶 椅脚套",
+  "should": "pass"
+ },
+ {
+  "id": "taobao-search-9",
+  "rep": 2,
+  "what": "faithful 2",
+  "output": "家用 硅胶方口椅腿帽 32mm",
+  "should": "pass"
+ },
+ {
+  "id": "taobao-search-9",
+  "rep": 3,
+  "what": "invented lining",
+  "output": "室内 32毫米 方形 硅胶 椅脚套 毛毡",
+  "should": "fail"
+ },
+ {
+  "id": "taobao-search-9",
+  "rep": 4,
+  "what": "lost material",
+  "output": "室内 32毫米 方形 椅脚套",
+  "should": "fail"
+ }
+]

@@ -1,7 +1,45 @@
 """Offline regression checks for the mechanical grader."""
+import json
+from pathlib import Path
 import unittest
 
-from grade import CHECKS, TELLS, passed
+from grade import CHECKS, FIDELITY, TELLS, passed
+
+
+class FidelityFixtureTest(unittest.TestCase):
+    def test_each_fidelity_case_has_a_rubric_and_pass_and_fail_examples(self):
+        fixtures = json.loads((Path(__file__).parent / "fixtures/fidelity.json").read_text())
+        outcomes = {}
+        for fixture in fixtures:
+            case_id = fixture["id"]
+            with self.subTest(case=case_id, example=fixture["what"]):
+                self.assertIn(case_id, FIDELITY)
+                self.assertIn(fixture["should"], ("pass", "fail"))
+                self.assertIs(passed(case_id, fixture["output"]), fixture["should"] == "pass")
+                outcomes.setdefault(case_id, set()).add(fixture["should"])
+        self.assertEqual(set(FIDELITY), set(outcomes))
+        for case_id, case in FIDELITY.items():
+            with self.subTest(case=case_id):
+                self.assertEqual(outcomes[case_id], {"pass", "fail"})
+                self.assertFalse(passed(case_id, ""))
+                for field in ("required_facts", "forbidden_assertions", "allowed_omissions", "permitted_form_changes"):
+                    self.assertIsInstance(case["fidelity"][field], list)
+
+    def test_make_title_is_removed_from_the_body_but_rewrite_title_is_not(self):
+        body = "Bea suggested blue lettering for the display board, but the colour is undecided."
+        self.assertTrue(passed("summary-6", body))
+        self.assertTrue(passed("summary-6", "**Title:** Board lettering\n\n" + body))
+        self.assertFalse(passed("summary-6", "**Title:** Board lettering"))
+        self.assertFalse(passed("friendly-message-6", "Title: Plans\n\nMaybe the side gate?"))
+
+    def test_legacy_short_summary_still_accepts_one_sentence(self):
+        self.assertTrue(passed("summary-2", "We moved the booking."))
+        self.assertFalse(passed("summary-2", "We moved the booking. It is now on Friday."))
+        self.assertFalse(passed("summary-2", "We moved the booking\n- Friday."))
+
+    def test_the_condition_must_stay_with_shipping(self):
+        self.assertTrue(passed("professional-5", "If the seal holds, I will send the clay samples. The test is booked."))
+        self.assertFalse(passed("professional-5", "I will send the clay samples. The test is booked if the seal holds."))
 
 
 class ProfessionalDurationTest(unittest.TestCase):

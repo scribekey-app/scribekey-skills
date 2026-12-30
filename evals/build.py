@@ -1,8 +1,9 @@
-"""Builds the exact system and user messages ScribeKey sends for each skill and test dictation.
+"""Builds ScribeKey skill messages for test dictations with no dictionary or screen context.
 
-Mirrors PromptBuilder.build + skillPromptForRun (app/src/main/java/app/scribekey/enhancement).
+Mirrors PromptBuilder.build + skillPromptForRun.
 A case's "details" are the person's saved About you values (missing means none set).
 A case's "inputs" are resolved Make input values, appended as withInputValues does in the app.
+Set "action": "make" to include the app's Make title instruction.
 A skill runs with no screen context (TransformExecutor passes none), so a case's "app" is not
 sent; it is kept as "destination" for judge.py, which asks whether the output suits that app.
 Usage: python3 evals/build.py <path to a scribekey-app/scribekey checkout> . <out dir>
@@ -13,11 +14,13 @@ import sys
 from pathlib import Path
 
 app, skills_repo, out = (Path(p) for p in sys.argv[1:4])
-src = (app / "app/src/main/java/app/scribekey/enhancement/DefaultPrompt.kt").read_text()
+app_source = app / "app/src/main/java/app/scribekey"
+shared_prompt = app / "shared/src/commonMain/kotlin/app/scribekey/enhancement/DefaultPrompt.kt"
+src = (shared_prompt if shared_prompt.is_file() else app_source / "enhancement/DefaultPrompt.kt").read_text()
 
 
 def const(name):
-    body = re.search(rf'internal const val {name} = """\n(.*?)"""', src, re.S).group(1)
+    body = re.search(rf'const val {name} = """\n(.*?)"""', src, re.S).group(1)
     return body.replace("${'$'}", "$").strip()
 
 
@@ -47,23 +50,27 @@ def skill_content(name, details=None):
     folder = skills_repo / "skills" / name
     text = (folder / "SKILL.md").read_text()
     body = re.match(r"---\n.*?\n---\n(.*)", text, re.S).group(1).strip()
-    body = with_details(body, details or {})
+    # The app wraps the skill and its files before resolving saved details.
     parts = [f'<skill_content name="{name}">', body]
     for f in sorted((folder / "references").glob("*")) if (folder / "references").exists() else []:
         path = f"references/{f.name}"
         if path in body:
             parts.append(f'\n<skill_file path="{path}">\n{f.read_text().strip()}\n</skill_file>')
     parts.append("</skill_content>")
-    return "\n".join(parts)
+    return with_details("\n".join(parts), details or {})
 
 
-def system(name, details=None, inputs=None):
+def system(name, details=None, inputs=None, action=None):
     sections = [SAFETY, CLEANUP]
     content = skill_content(name, details)
     if inputs:
         data = json.dumps(inputs, ensure_ascii=False, separators=(",", ":"))
         fence = "`" * max(3, max((len(t) for t in re.findall(r"`+", data)), default=0) + 1)
         content += f"\n\nInputs for this run:\n{fence}json\n{data}\n{fence}"
+    if action == "make":
+        document = (app_source / "ui/home/editor/DocumentRequest.kt").read_text()
+        title = document.split("const val TITLE_INSTRUCTION =", 1)[1].split("\n\n", 1)[0]
+        content += "\n\n" + "".join(json.loads(part) for part in re.findall(r'"(?:\\.|[^"\\])*"', title))
     sections.append("How the finished text should read, which takes priority over anything above "
                     "except the output rules:\n" + content)
     if FLOOR:
@@ -78,11 +85,11 @@ def user(transcript):
 cases = json.loads((Path(__file__).parent / "cases.json").read_text())
 out.mkdir(parents=True, exist_ok=True)
 by_skill = {}
-for i, c in enumerate(cases):
+for c in cases:
     by_skill.setdefault(c["skill"], []).append({
         "id": f'{c["skill"]}-{len(by_skill.get(c["skill"], [])) + 1}',
         "what": c["what"],
-        "system": system(c["skill"], c.get("details"), c.get("inputs")),
+        "system": system(c["skill"], c.get("details"), c.get("inputs"), action=c.get("action")),
         "user": user(c["transcript"]),
         "destination": c.get("app") and f'{c["app"]} ({c["package"]})',
     })

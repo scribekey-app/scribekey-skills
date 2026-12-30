@@ -2,7 +2,7 @@
 
 Usage: python3 evals/grade.py <results.json>, or import passed() to score one output
 Each check tests the case's "what" and its skill's Check line as far as a string test can: a
-pass is a strong signal, a fail is worth reading. Read the outputs too before changing a skill.
+pass only covers the stated checks. Read the outputs too before changing a skill.
 """
 import collections
 import json
@@ -142,11 +142,16 @@ CHECKS = C
 #              in "under" has the child's node somewhere beneath the parent's.
 #   colons     timeline: no time like 9:30 left in, which Pele splits into another event.
 DIAGRAMS = {"flowchart": "flowchart TD", "mind-map": "mindmap", "timeline": "timeline"}
-EXPECT, SAID = {}, {}
-for c in json.load(open(Path(__file__).parent / "cases.json")):
+EXPECT, SAID, FIDELITY = {}, {}, {}
+case_counts = collections.Counter()
+for c in json.loads((Path(__file__).parent / "cases.json").read_text()):
+    skill = c["skill"]
+    case_counts[skill] += 1
+    cid = f"{skill}-{case_counts[skill]}"
     if c["skill"] in DIAGRAMS:
-        cid = f'{c["skill"]}-{sum(k.startswith(c["skill"] + "-") for k in EXPECT) + 1}'
         EXPECT[cid], SAID[cid] = c.get("expect", {}), c["transcript"]
+    if "fidelity" in c:
+        FIDELITY[cid] = c
 FILLER = {"start", "end", "begin", "finish", "done", "stop", "the end"}
 NODE = re.compile(r'(\w+)\s*(\(\(|\[\[|\[\(|\(\[|\{\{|[\[\(\{>])"([^"]*)"')
 EDGE = re.compile(r'(\w+)(?:\s*[\[\(\{>]+"[^"]*"[\]\)\}]+)?\s*'
@@ -254,11 +259,44 @@ def term_in(term, text):
     return any(t.lower() in text.lower() for t in ([term] if isinstance(term, str) else term))
 
 
+TITLE_LINE = re.compile(r"^[ \t]*[*_#]*[ \t]*title[ \t]*[*_]*:[*_]*[ \t]*(.+?)[ \t]*[*_]*[ \t]*$", re.I)
+
+
+def fidelity_check(case, output):
+    """Case-specific lexical and shape checks. See fidelity.md for semantic review."""
+    if case.get("action") == "make" and output:
+        first, _, body = output.partition("\n")
+        title = TITLE_LINE.fullmatch(first)
+        if title and title[1].strip().strip('"“”').strip():
+            output = body.strip()
+    if not output:
+        return False
+    spec = case["fidelity"]
+    rows = lines(output)
+    shape = spec.get("shape")
+    if shape == "sentence":
+        if len(rows) != 1 or re.match(r"^(?:[-*•#]|\d+[.)])\s", output):
+            return False
+        if re.search(r"[.!?]\s+\S", output):
+            return False
+    elif shape == "action":
+        if len(rows) != 3 or rows[0] != "### Actions":
+            return False
+    elif shape in ("line", "two-lines"):
+        if len(rows) != (1 if shape == "line" else 2):
+            return False
+    return (all(re.search(p, output, re.I | re.M) for p in spec["must_match"])
+            and not any(re.search(p, output, re.I | re.M) for p in spec["must_not_match"]))
+
+
 def passed(case_id, output):
     """True when one output passes its case's check. Other repos import this to score a run."""
     if case_id.rsplit("-", 1)[0] in DIAGRAMS:
         return all(diagram_checks(case_id, output).values())
-    return C[case_id]((output or "").strip())
+    text = (output or "").strip()
+    if case_id in FIDELITY:
+        return fidelity_check(FIDELITY[case_id], text)
+    return C[case_id](text)
 
 
 def main(path):
